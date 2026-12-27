@@ -1,0 +1,123 @@
+.garden-atmosphere {
+  position: fixed;
+  z-index: 0;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  background: transparent;
+}
+
+.garden-atmosphere::before {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse at 82% 17%, var(--garden-glow), transparent 32rem);
+  content: "";
+  transition: background .8s ease, opacity .8s ease;
+}
+
+body.forest-themed { --garden-glow: rgba(255,255,255,.32); }
+.page-shell { position: relative; z-index: 1; }
+.garden-sunlight { position: absolute; top: -190px; right: 3%; width: 410px; height: 410px; border-radius: 50%; opacity: .46; background: radial-gradient(circle, rgba(255,239,183,.54), rgba(255,231,192,.15) 48%, transparent 72%); animation: sunlight-breathe 9s ease-in-out infinite alternate; }
+.garden-cloud { position: absolute; top: 16%; left: -180px; width: 150px; height: 34px; border-radius: 40px; opacity: .33; background: rgba(255,255,255,.7); filter: blur(1px); animation: cloud-drift 54s linear infinite; }
+.garden-cloud::before, .garden-cloud::after { position: absolute; bottom: 8px; border-radius: 50%; background: inherit; content: ""; }
+.garden-cloud::before { left: 28px; width: 49px; height: 49px; }
+.garden-cloud::after { left: 67px; width: 37px; height: 37px; }
+.cloud-two { top: 38%; opacity: .19; transform: scale(.7); animation-duration: 74s; animation-delay: -31s; }
+.garden-butterflies, .garden-fireflies, .garden-weather-particles, .garden-celebration-particles { position: absolute; inset: 0; overflow: hidden; }
+.garden-butterfly { position: absolute; top: var(--flight-y); left: -8vw; width: 40px; height: 38px; opacity: .82; animation: butterfly-flight var(--flight-duration) ease-in-out var(--flight-delay) infinite; }
+.garden-butterfly svg { display: block; width: 100%; height: 100%; overflow: visible; filter: drop-shadow(0 2px 3px rgba(97,74,96,.18)); }
+.butterfly-one { --flight-y: 24%; --flight-duration: 29s; --flight-delay: -16s; }
+.butterfly-two { --flight-y: 58%; --flight-duration: 36s; --flight-delay: -28s; }
+.butterfly-three { --flight-y: 41%; --flight-duration: 33s; --flight-delay: -7s; }
+.butterfly-one .butterfly-wing { fill: #efa1bb; }
+.butterfly-two .butterfly-wing { fill: #a7c7a6; }
+.butterfly-three .butterfly-wing { fill: #c2addb; }
+.butterfly-body { fill: #826273; }
+.butterfly-wing { transform-box: fill-box; animation: butterfly-wingbeat .36s ease-in-out infinite alternate; }
+.wing-left { transform-origin: right center; }
+.wing-right { transform-origin: left center; animation-delay: .08s; }
+.garden-firefly { position: absolute; top: var(--firefly-y); left: var(--firefly-x); width: 5px; height: 5px; border-radius: 50%; opacity: 0; background: #fff1a8; box-shadow: 0 0 7px 3px rgba(255,235,146,.58), 0 0 22px 6px rgba(255,229,118,.2); }
+.garden-night .garden-firefly { opacity: .86; animation: firefly-glow var(--firefly-duration) ease-in-out var(--firefly-delay) infinite; }
+.garden-night .garden-sunlight { opacity: .08; }
+.garden-night .garden-cloud { opacity: .12; }
+.garden-night .garden-butterfly { opacity: .24; }
+.garden-weather-particle { position: absolute; top: -24px; left: var(--particle-x); animation-delay: var(--particle-delay); animation-duration: var(--particle-duration); animation-iteration-count: infinite; animation-timing-function: linear; }
+.garden-rain-drop { width: 1px; height: 17px; opacity: .4; background: linear-gradient(transparent, rgba(128,165,190,.65)); animation-name: rain-fall; }
+.garden-snowflake { width: 5px; height: 5px; border-radius: 50%; opacity: .75; background: #fff; box-shadow: 0 0 5px rgba(255,255,255,.9); animation-name: snow-fall; }
+.garden-season-petal { width: 9px; height: 6px; border-radius: 80% 10% 80% 10%; opacity: 0; background: #e99bb4; animation-name: seasonal-fall; }
+.garden-season-leaf { width: 10px; height: 8px; border-radius: 80% 10% 80% 10%; opacity: 0; background: #d79a5e; animation-name: seasonal-fall; }
+.garden-wind { position: absolute; inset: 0; overflow: hidden; opacity: 0; transition: opacity .8s; }
+.garden-wind::before, .garden-wind::after { position: absolute; left: -40%; width: 34%; height: 2px; border-radius: 50%; opacity: .18; background: linear-gradient(90deg, transparent, #fff, transparent); content: ""; animation: wind-sweep 10s ease-in-out infinite; }
+.garden-wind::before { top: 31%; }
+.garden-wind::after { top: 68%; animation-delay: -5s; }
+.garden-weather-breeze .garden-wind { opacity: 1; }
+.garden-theme-effects { position: absolute; inset: 0; overflow: hidden; }
+.garden-tide { position: absolute; right: -15%; bottom: -96px; left: -15%; display: none; height: 170px; opacity: .24; border-radius: 50% 50% 0 0; background: repeating-linear-gradient(175deg, rgba(83,190,185,.23) 0 4px, rgba(255,255,255,.12) 5px 12px, transparent 13px 27px); animation: tide-roll 15s ease-in-out infinite alternate; }
+.garden-mist { position: absolute; right: -15%; bottom: 10%; left: -15%; display: none; height: 160px; opacity: .22; background: linear-gradient(90deg, transparent, rgba(255,255,255,.8), transparent); filter: blur(18px); animation: mist-drift 28s ease-in-out infinite alternate; }
+.garden-theme-effects { pointer-events: none; }
+.garden-celebration-petal { position: absolute; top: -15px; left: var(--particle-x); width: 10px; height: 7px; border-radius: 80% 10% 80% 10%; opacity: 0; background: #e994af; animation: seasonal-fall 1.8s ease-out var(--particle-delay) forwards; }
+.garden-celebration-sparkle { position: absolute; top: 18%; left: var(--particle-x); color: #e7bd72; font-size: 15px; opacity: 0; animation: sparkle-pop 1.2s ease-out var(--particle-delay) forwards; }
+
+.garden-condition { margin: 0; color: #987b88; font-size: 10px; text-align: right; }
+.forest-section-tools { display: flex; flex-direction: column; align-items: flex-end; gap: 8px; }
+
+body[data-garden-season="spring"] { --garden-glow: rgba(244,178,201,.24); }
+body[data-garden-season="summer"] { --garden-glow: rgba(255,214,129,.28); }
+body[data-garden-season="autumn"] { --garden-glow: rgba(226,157,94,.22); }
+body[data-garden-season="winter"] { --garden-glow: rgba(174,217,238,.28); }
+body[data-forest-theme="cherry-blossom"] { --garden-glow: rgba(241,155,185,.26); }
+body[data-forest-theme="tropical-beach"] { --garden-glow: rgba(102,219,207,.3); }
+body[data-forest-theme="starry-night"] { --garden-glow: rgba(204,200,255,.27); }
+body[data-forest-theme="enchanted-forest"] { --garden-glow: rgba(134,182,133,.25); }
+body[data-forest-theme="winter-wonderland"] { --garden-glow: rgba(191,225,246,.34); }
+body[data-forest-theme="sunset-valley"] { --garden-glow: rgba(255,173,128,.32); }
+body[data-forest-theme="tropical-beach"] .garden-tide { display: block; }
+body[data-forest-theme="enchanted-forest"] .garden-mist { display: block; }
+body[data-forest-theme="starry-night"] .garden-atmosphere::before {
+  opacity: .7;
+  background:
+    radial-gradient(circle at 16% 24%, rgba(255,255,224,.8) 0 1px, transparent 2px),
+    radial-gradient(circle at 78% 39%, rgba(255,255,255,.72) 0 1px, transparent 2px),
+    radial-gradient(circle at 52% 81%, rgba(255,255,255,.6) 0 1px, transparent 2px);
+  background-size: 90px 100px, 137px 141px, 173px 167px;
+  animation: star-twinkle 4s ease-in-out infinite alternate;
+}
+body[data-forest-theme="cherry-blossom"] .garden-season-petal { background: #e98fab; }
+body[data-forest-theme="winter-wonderland"] .garden-snowflake { opacity: .95; }
+body[data-garden-weather="sunny"]:not(.garden-night) .garden-sunlight { opacity: .64; }
+body[data-garden-weather="cloudy"] .garden-sunlight,
+body[data-garden-weather="drizzle"] .garden-sunlight { opacity: .17; }
+body.garden-weather-mist .garden-mist { display: block; opacity: .17; }
+
+body.forest-motion-off .garden-atmosphere { visibility: hidden; }
+body.garden-night[data-forest-theme="starry-night"] .garden-condition { color: #fff2dd; }
+body.garden-celebrating .garden-butterfly { filter: drop-shadow(0 0 8px rgba(244,181,203,.8)); }
+
+@keyframes sunlight-breathe { from { transform: scale(.96); } to { transform: scale(1.04); } }
+@keyframes cloud-drift { from { transform: translateX(0); } to { transform: translateX(calc(100vw + 360px)); } }
+@keyframes butterfly-flight {
+  0% { transform: translate3d(0, 0, 0) rotate(-5deg); }
+  22% { transform: translate3d(27vw, -38px, 0) rotate(8deg); }
+  48% { transform: translate3d(53vw, 22px, 0) rotate(-8deg); }
+  72% { transform: translate3d(80vw, -34px, 0) rotate(7deg); }
+  100% { transform: translate3d(116vw, 5px, 0) rotate(-4deg); }
+}
+@keyframes butterfly-wingbeat { from { transform: scaleX(.24) rotate(-7deg); } to { transform: scaleX(1) rotate(7deg); } }
+@keyframes firefly-glow { 0%, 100% { opacity: .12; transform: translateY(3px) scale(.7); } 50% { opacity: .95; transform: translateY(-9px) scale(1.18); } }
+@keyframes rain-fall { from { transform: translate3d(0, -4vh, 0) rotate(8deg); } to { transform: translate3d(-32px, 110vh, 0) rotate(8deg); } }
+@keyframes snow-fall { 0% { transform: translate3d(0, -3vh, 0); } 50% { transform: translate3d(22px, 50vh, 0); } 100% { transform: translate3d(-12px, 110vh, 0); } }
+@keyframes seasonal-fall { 0% { opacity: 0; transform: translate3d(0, -4vh, 0) rotate(0); } 14% { opacity: .72; } 100% { opacity: 0; transform: translate3d(46px, 108vh, 0) rotate(280deg); } }
+@keyframes wind-sweep { 0%, 100% { transform: translateX(0) scaleX(.65); } 50% { transform: translateX(160vw) scaleX(1); } }
+@keyframes tide-roll { from { transform: translateX(-3%) rotate(-2deg); } to { transform: translateX(3%) rotate(2deg); } }
+@keyframes mist-drift { from { transform: translateX(-8%); } to { transform: translateX(8%); } }
+@keyframes star-twinkle { from { opacity: .36; } to { opacity: .82; } }
+
+@media (max-width: 600px) {
+  .garden-butterfly { opacity: .48; }
+  .butterfly-three { display: none; }
+  .garden-sunlight { right: -150px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .garden-atmosphere { visibility: hidden; }
+}

@@ -134,6 +134,9 @@ body[data-forest-theme="starry-night"] .topbar .brand-word { color: #fff8ee; }
 .tree-crown { transform-box: fill-box; transform-origin: 50% 100%; transform: scale(var(--crown-scale, 1)); transition: transform .65s cubic-bezier(.2,.8,.2,1); }
 .tree-crown-sway { transform-box: fill-box; transform-origin: 50% 100%; animation: tree-crown-sway 4.6s ease-in-out infinite; }
 .tree-leaf { fill: #8ab990; transform-box: fill-box; transform-origin: center; animation: leaf-breathe 3.2s ease-in-out infinite alternate; transition: fill .45s; }
+.forest-tree-art[data-species="cherry"] .tree-leaf { fill: #d78da8; }
+.forest-tree-art[data-species="willow"] .tree-leaf { fill: #91aaa2; }
+.forest-tree-art[data-species="autumn"] .tree-leaf { fill: #d38b57; }
 .leaf-two, .leaf-four { fill: #9cc99a; }
 .leaf-three, .leaf-five { fill: #71a87f; }
 .leaf-six { fill: #a7d2a2; }
@@ -158,6 +161,7 @@ body[data-forest-theme="starry-night"] .topbar .brand-word { color: #fff8ee; }
 .forest-tree-card.is-blossoming .tree-blossom { animation: blossom-open 1.7s ease-out var(--blossom-delay, 0ms) both; }
 .forest-tree-card.is-blossoming { z-index: 1; animation: tree-card-blossom 1.7s ease-out; }
 .forest-effects { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
+.forest-decoration-display { position: absolute; z-index: 2; bottom: 11px; left: 52px; display: grid; width: 28px; height: 28px; place-items: center; border: 1px solid rgba(255,255,255,.9); border-radius: 50%; color: #ad6482; background: rgba(255,255,255,.82); box-shadow: 0 3px 9px rgba(111,55,78,.12); font-size: 16px; }
 .forest-petal { position: absolute; top: 16%; left: var(--petal-x); width: 9px; height: 7px; border-radius: 80% 10% 80% 10%; opacity: 0; animation: petal-fall 1.8s ease-out var(--petal-delay) forwards; }
 .petal-pink { background: #e995b1; }
 .petal-cream { background: #f7d8c6; }
@@ -259,6 +263,13 @@ body.forest-theme-changing { animation: theme-settle .7s ease-out; }
 @media (max-width: 760px) {
   .forest-shop-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .forest-section, .forest-shop-section { padding: 21px 18px 18px; }
+}
+
+@media (min-width: 600px) and (max-width: 760px) {
+  .forest-sidebar-card { grid-template-columns: 66px minmax(0, 1fr); gap: 8px; padding: 9px 8px; }
+  .forest-sidebar-card .forest-tree-art { width: 66px; }
+  .forest-sidebar-card .forest-current-details h3 { font-size: 15px; }
+  .forest-sidebar-card .forest-growth-message { font-size: 8px; }
 }
 
 @media (max-width: 520px) {

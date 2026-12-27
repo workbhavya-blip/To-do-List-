@@ -19,6 +19,9 @@ const emptyState = document.querySelector("#empty-state");
 const form = document.querySelector("#add-form");
 const titleInput = document.querySelector("#task-title");
 const dueInput = document.querySelector("#task-due");
+const categoryInput = document.querySelector("#task-category");
+const priorityInput = document.querySelector("#task-priority");
+const routineInput = document.querySelector("#task-routine");
 const reminderToggle = document.querySelector("#reminder-toggle");
 const reminderLabel = document.querySelector("#reminder-label");
 const brandLink = document.querySelector("#brand-link");
@@ -38,6 +41,7 @@ let expandedTaskId = null;
 let timerPanelTaskId = null;
 let editingSubtaskId = null;
 let highlightedSubtaskId = null;
+let draggedTaskId = null;
 let toastTimeout;
 
 function loadTasks() {
@@ -61,6 +65,9 @@ function loadTasks() {
         : "idle";
       return {
         ...task,
+        category: typeof task.category === "string" ? task.category : "",
+        priority: ["low", "normal", "high"].includes(task.priority) ? task.priority : "normal",
+        isRoutine: task.isRoutine === true,
         subtasks: Array.isArray(task.subtasks)
         ? task.subtasks.filter((subtask) =>
           subtask &&
@@ -775,6 +782,7 @@ function renderBreakdown(task) {
 function render() {
   const active = tasks.filter((task) => !task.completed).length;
   const done = tasks.length - active;
+  renderDailyDashboard();
   document.querySelector("#all-count").textContent = String(tasks.length);
   document.querySelector("#active-count").textContent = String(active);
   document.querySelector("#done-count").textContent = String(done);
@@ -791,8 +799,9 @@ function render() {
       active === 1 ? "One little thing at a time." :
         `${active} ${active === 1 ? "thing" : "things"} left on your list. You’ve got this.`;
 
+  const tasksToRender = visibleTasks();
   taskList.replaceChildren();
-  for (const task of visibleTasks()) {
+  for (const [taskIndex, task] of tasksToRender.entries()) {
     const item = document.createElement("li");
     item.className = "task-item";
     item.dataset.id = task.id;
@@ -810,6 +819,29 @@ function render() {
     title.className = "task-title";
     title.textContent = task.title;
     copy.append(title);
+    if (task.category || task.priority === "high" || task.priority === "low" || task.isRoutine) {
+      const meta = document.createElement("div");
+      meta.className = "task-meta";
+      if (task.category) {
+        const category = document.createElement("span");
+        category.className = "task-category-tag";
+        category.textContent = task.category;
+        meta.append(category);
+      }
+      if (task.priority !== "normal") {
+        const priority = document.createElement("span");
+        priority.className = `task-priority-tag priority-${task.priority}`;
+        priority.textContent = task.priority === "high" ? "Important" : "Low pressure";
+        meta.append(priority);
+      }
+      if (task.isRoutine) {
+        const routine = document.createElement("span");
+        routine.className = "task-routine-tag";
+        routine.textContent = "Routine";
+        meta.append(routine);
+      }
+      copy.append(meta);
+    }
     if (task.dueAt) {
       const due = document.createElement("p");
       due.className = "task-due";
@@ -849,6 +881,30 @@ function render() {
 
     const rowActions = document.createElement("div");
     rowActions.className = "task-row-actions";
+    const reorderOptions = document.createElement("details");
+    reorderOptions.className = "task-reorder-options";
+    const dragHandle = document.createElement("summary");
+    dragHandle.className = "task-drag-handle";
+    dragHandle.textContent = "⋮⋮";
+    dragHandle.draggable = true;
+    dragHandle.setAttribute("aria-label", `Reorder ${task.title}. Drag to move, or open for move controls.`);
+    dragHandle.setAttribute("aria-describedby", "task-reorder-instructions");
+    dragHandle.title = "Drag to reorder or open move controls";
+    const reorderMenu = document.createElement("div");
+    reorderMenu.className = "task-reorder-menu";
+    const moveUp = document.createElement("button");
+    moveUp.type = "button";
+    moveUp.textContent = "Move up";
+    moveUp.disabled = taskIndex === 0;
+    moveUp.addEventListener("click", () => moveTaskBy(task.id, -1));
+    const moveDown = document.createElement("button");
+    moveDown.type = "button";
+    moveDown.textContent = "Move down";
+    moveDown.disabled = taskIndex === tasksToRender.length - 1;
+    moveDown.addEventListener("click", () => moveTaskBy(task.id, 1));
+    reorderMenu.append(moveUp, moveDown);
+    reorderOptions.append(dragHandle, reorderMenu);
+
     const timerButton = document.createElement("button");
     timerButton.className = `timer-toggle${timerPanelTaskId === task.id ? " is-open" : ""}`;
     timerButton.type = "button";
@@ -878,7 +934,7 @@ function render() {
     remove.setAttribute("aria-label", `Delete ${task.title}`);
     remove.addEventListener("click", () => deleteTask(task.id));
 
-    rowActions.append(timerButton, breakdownButton, remove);
+    rowActions.append(reorderOptions, timerButton, breakdownButton, remove);
     const row = document.createElement("div");
     row.className = `task-row${task.completed ? " is-done" : ""}`;
     row.append(checkbox, copy, rowActions);
@@ -903,8 +959,96 @@ function render() {
   reminderToggle.classList.toggle("is-on", settings.remindersEnabled);
   reminderLabel.textContent = settings.remindersEnabled ? "Reminders are on" : "Turn on reminders";
   brandLink.classList.toggle("reminders-on", settings.remindersEnabled);
-  brandLink.setAttribute("aria-label", `Notify — go to your task list. Reminders are ${settings.remindersEnabled ? "on" : "off"}.`);
+  brandLink.setAttribute("aria-label", `BloomList — go to Today. Reminders are ${settings.remindersEnabled ? "on" : "off"}.`);
 }
+
+function clearTaskDropIndicators() {
+  for (const item of taskList.querySelectorAll(".task-item")) {
+    item.classList.remove("drop-before", "drop-after");
+    delete item.dataset.dropPosition;
+  }
+}
+
+function endTaskDrag() {
+  draggedTaskId = null;
+  clearTaskDropIndicators();
+  taskList.querySelector(".task-item.is-dragging")?.classList.remove("is-dragging");
+}
+
+function reorderTask(taskId, targetId, position) {
+  if (taskId === targetId) return;
+  const sourceIndex = tasks.findIndex((task) => task.id === taskId);
+  const targetIndex = tasks.findIndex((task) => task.id === targetId);
+  if (sourceIndex < 0 || targetIndex < 0) return;
+
+  const [task] = tasks.splice(sourceIndex, 1);
+  const updatedTargetIndex = tasks.findIndex((item) => item.id === targetId);
+  tasks.splice(position === "after" ? updatedTargetIndex + 1 : updatedTargetIndex, 0, task);
+  saveTasks();
+  render();
+  const movedItem = [...taskList.querySelectorAll(".task-item")]
+    .find((item) => item.dataset.id === taskId);
+  movedItem?.querySelector(".task-drag-handle")?.focus({ preventScroll: true });
+  showToast("Task order updated.");
+}
+
+function moveTaskBy(taskId, offset) {
+  const currentTasks = visibleTasks();
+  const currentIndex = currentTasks.findIndex((task) => task.id === taskId);
+  const target = currentTasks[currentIndex + offset];
+  if (!target) return;
+  reorderTask(taskId, target.id, offset < 0 ? "before" : "after");
+}
+
+taskList.addEventListener("dragstart", (event) => {
+  const target = event.target instanceof Element ? event.target : null;
+  const handle = target?.closest(".task-drag-handle");
+  const item = handle?.closest(".task-item");
+  if (!item || !event.dataTransfer) return;
+
+  draggedTaskId = item.dataset.id;
+  event.dataTransfer.effectAllowed = "move";
+  event.dataTransfer.setData("text/plain", draggedTaskId);
+  item.classList.add("is-dragging");
+});
+
+taskList.addEventListener("dragover", (event) => {
+  if (!draggedTaskId) return;
+  const target = event.target instanceof Element ? event.target : null;
+  const item = target?.closest(".task-item");
+  if (!item) return;
+  event.preventDefault();
+  if (item.dataset.id === draggedTaskId) return;
+
+  clearTaskDropIndicators();
+  const position = event.clientY < item.getBoundingClientRect().top + item.offsetHeight / 2
+    ? "before"
+    : "after";
+  item.dataset.dropPosition = position;
+  item.classList.add(position === "before" ? "drop-before" : "drop-after");
+  if (event.dataTransfer) event.dataTransfer.dropEffect = "move";
+});
+
+taskList.addEventListener("dragleave", (event) => {
+  const target = event.target instanceof Element ? event.target : null;
+  const item = target?.closest(".task-item");
+  if (item && !item.contains(event.relatedTarget)) {
+    item.classList.remove("drop-before", "drop-after");
+    delete item.dataset.dropPosition;
+  }
+});
+
+taskList.addEventListener("drop", (event) => {
+  const target = event.target instanceof Element ? event.target : null;
+  const item = target?.closest(".task-item");
+  if (!draggedTaskId || !item) return;
+  event.preventDefault();
+  const sourceId = event.dataTransfer?.getData("text/plain") || draggedTaskId;
+  reorderTask(sourceId, item.dataset.id, item.dataset.dropPosition || "before");
+  endTaskDrag();
+});
+
+taskList.addEventListener("dragend", endTaskDrag);
 
 function addSubtask(taskId, title) {
   const task = tasks.find((item) => item.id === taskId);
@@ -920,10 +1064,16 @@ function toggleSubtask(taskId, subtaskId, completed) {
   const task = tasks.find((item) => item.id === taskId);
   const subtask = task?.subtasks.find((item) => item.id === subtaskId);
   if (!subtask) return;
+  const wasCompleted = subtask.completed;
   subtask.completed = completed;
   if (completed && highlightedSubtaskId === subtaskId) highlightedSubtaskId = null;
-  saveTasks();
+  const saved = saveTasks();
   render();
+  if (saved && completed && !wasCompleted) {
+    document.dispatchEvent(new CustomEvent("notify:subtask-completed", {
+      detail: { subtaskId, taskId, completedAt: new Date().toISOString() },
+    }));
+  }
 }
 
 function saveSubtaskEdit(taskId, subtaskId, title) {
@@ -983,6 +1133,124 @@ function showNextStep(taskId) {
     });
     nextItem.querySelector(".subtask-check").focus({ preventScroll: true });
   }
+}
+
+function localDateKey(value) {
+  if (!value) return "";
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return "";
+  return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`;
+}
+
+function renderDailyDashboard() {
+  const now = new Date();
+  const todayKey = localDateKey(now);
+  const todayTasks = tasks.filter((task) =>
+    localDateKey(task.createdAt) === todayKey ||
+    localDateKey(task.dueAt) === todayKey ||
+    localDateKey(task.completedAt) === todayKey
+  );
+  const completedToday = todayTasks.filter((task) => task.completed).length;
+  const openToday = todayTasks.filter((task) => !task.completed).length;
+  const percent = todayTasks.length ? Math.round((completedToday / todayTasks.length) * 100) : 0;
+  const challengeComplete = completedToday > 0;
+  const completedSubtasks = todayTasks.reduce((count, task) =>
+    count + task.subtasks.filter((subtask) => subtask.completed).length, 0);
+
+  document.querySelector("#today-date").textContent =
+    new Intl.DateTimeFormat(undefined, { weekday: "short", month: "short", day: "numeric" }).format(now);
+  document.querySelector("#daily-dashboard-date").textContent =
+    new Intl.DateTimeFormat(undefined, { month: "short", day: "numeric" }).format(now);
+  document.querySelector("#daily-completion-percent").textContent = `${percent}%`;
+  document.querySelector("#daily-completion-count").textContent =
+    `${completedToday} of ${todayTasks.length} ${todayTasks.length === 1 ? "task" : "tasks"} complete`;
+  document.querySelector("#daily-summary-note").textContent = todayTasks.length
+    ? "Tasks added today or due today. One small step counts."
+    : "Your day is open; begin whenever you like.";
+  document.querySelector("#daily-challenge-text").textContent = !todayTasks.length
+    ? "Choose one task that would make today a little easier."
+    : challengeComplete
+      ? "Your one-task challenge is complete—anything more is optional."
+      : "Try one gentle check-off, if you have the space.";
+  document.querySelector("#daily-challenge-progress").textContent =
+    `${challengeComplete ? 1 : 0} of 1 tiny ${challengeComplete ? "win" : "step"}`;
+  document.querySelector("#daily-summary-text").textContent = !todayTasks.length
+    ? "A fresh day. You can decide what matters when you’re ready."
+    : openToday === 0
+      ? "Everything on today’s list is done. Take the win."
+      : completedToday > 0
+        ? `You’ve done ${completedToday}; ${openToday} ${openToday === 1 ? "task remains" : "tasks remain"}, and your pace is yours.`
+        : "Your first step can be small. There’s no rush.";
+  document.querySelector("#daily-done-count").textContent = String(completedToday);
+  document.querySelector("#daily-open-count").textContent = String(openToday);
+  document.querySelector("#daily-subtask-count").textContent = String(completedSubtasks);
+
+  const ring = document.querySelector("#daily-completion-ring");
+  ring.setAttribute("aria-valuenow", String(percent));
+  ring.setAttribute("aria-valuetext", `${percent}% complete; ${completedToday} of ${todayTasks.length} tasks`);
+  document.querySelector("#daily-ring-fill").style.strokeDashoffset =
+    String(314.16 * (1 - percent / 100));
+  renderTodayTaskLists();
+}
+
+function renderTodayTaskLists() {
+  const priorityList = document.querySelector("#today-priority-list");
+  const priorityEmpty = document.querySelector("#today-priority-empty");
+  const deadlineList = document.querySelector("#today-deadline-list");
+  const deadlineEmpty = document.querySelector("#today-deadline-empty");
+  if (!priorityList || !priorityEmpty || !deadlineList || !deadlineEmpty) return;
+
+  const priorityRank = { high: 0, normal: 1, low: 2 };
+  const byPriority = tasks
+    .filter((task) => !task.completed)
+    .sort((a, b) =>
+      (priorityRank[a.priority] ?? 1) - (priorityRank[b.priority] ?? 1) ||
+      (a.dueAt ? new Date(a.dueAt).getTime() : Number.MAX_SAFE_INTEGER) -
+        (b.dueAt ? new Date(b.dueAt).getTime() : Number.MAX_SAFE_INTEGER) ||
+      (new Date(a.createdAt || 0).getTime() - new Date(b.createdAt || 0).getTime()))
+    .slice(0, 3);
+  const dueTasks = tasks
+    .filter((task) => !task.completed && task.dueAt && !Number.isNaN(new Date(task.dueAt).getTime()))
+    .sort((a, b) => new Date(a.dueAt).getTime() - new Date(b.dueAt).getTime())
+    .slice(0, 5);
+
+  function appendSummaryTask(list, task, metaText) {
+    const item = document.createElement("li");
+    item.className = "today-task-item";
+    const copy = document.createElement("div");
+    copy.className = "today-task-copy";
+    const title = document.createElement("span");
+    title.className = "today-task-title";
+    title.textContent = task.title;
+    const meta = document.createElement("span");
+    meta.className = "today-task-meta";
+    meta.textContent = metaText;
+    copy.append(title, meta);
+    const link = document.createElement("a");
+    link.className = "today-task-link";
+    link.href = "#my-tasks";
+    link.textContent = "Open";
+    link.setAttribute("aria-label", `Open ${task.title} in My Tasks`);
+    item.append(copy, link);
+    list.append(item);
+  }
+
+  priorityList.replaceChildren();
+  for (const task of byPriority) {
+    const labels = [];
+    if (task.priority === "high") labels.push("Important");
+    if (task.category) labels.push(task.category);
+    appendSummaryTask(priorityList, task, labels.join(" · ") || "A task you can take at your own pace");
+  }
+  priorityEmpty.hidden = byPriority.length > 0;
+
+  deadlineList.replaceChildren();
+  for (const task of dueTasks) {
+    const dueDate = new Date(task.dueAt);
+    const overdue = dueDate.getTime() < Date.now();
+    appendSummaryTask(deadlineList, task, `${overdue ? "Overdue · " : ""}${formatDue(task.dueAt)}`);
+  }
+  deadlineEmpty.hidden = dueTasks.length > 0;
 }
 
 function renderBrainDump() {
@@ -1144,11 +1412,14 @@ function convertBrainDump(id) {
   const entry = brainDumpEntries.find((item) => item.id === id);
   if (!entry) return;
   const now = new Date().toISOString();
-  tasks.unshift({
+  const task = {
     id: crypto.randomUUID(),
     title: entry.content,
     dueAt: null,
     completed: entry.completed,
+    category: entry.category || "",
+    priority: "normal",
+    isRoutine: false,
     subtasks: [],
     estimatedDurationMs: null,
     elapsedDurationMs: 0,
@@ -1159,7 +1430,8 @@ function convertBrainDump(id) {
     createdAt: now,
     completedAt: entry.completed ? now : null,
     lastRemindedAt: null,
-  });
+  };
+  tasks.unshift(task);
   if (!saveTasks()) {
     tasks.shift();
     return;
@@ -1169,17 +1441,18 @@ function convertBrainDump(id) {
   saveBrainDumpEntries();
   render();
   renderBrainDump();
+  if (task.completed) {
+    document.dispatchEvent(new CustomEvent("notify:task-completed", {
+      detail: {
+        taskId: task.id,
+        title: task.title,
+        completedAt: task.completedAt,
+        isRoutine: false,
+      },
+    }));
+  }
   showToast("Added to today’s list.");
 }
-
-brandLink.addEventListener("click", (event) => {
-  event.preventDefault();
-  titleInput.scrollIntoView({
-    behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth",
-    block: "center",
-  });
-  titleInput.focus({ preventScroll: true });
-});
 
 brainDumpForm.addEventListener("submit", (event) => {
   event.preventDefault();
@@ -1188,16 +1461,23 @@ brainDumpForm.addEventListener("submit", (event) => {
     brainInput.focus();
     return;
   }
-  brainDumpEntries.unshift({
+  const entry = {
     id: crypto.randomUUID(),
     content,
     completed: false,
     category: "",
     createdAt: new Date().toISOString(),
-  });
-  saveBrainDumpEntries();
+  };
+  brainDumpEntries.unshift(entry);
+  if (!saveBrainDumpEntries()) {
+    brainDumpEntries.shift();
+    return;
+  }
   brainDumpForm.reset();
   renderBrainDump();
+  document.dispatchEvent(new CustomEvent("notify:brain-dump-captured", {
+    detail: { entryId: entry.id, createdAt: entry.createdAt },
+  }));
   brainInput.focus();
 });
 
@@ -1221,7 +1501,12 @@ function toggleTask(id) {
   render();
   if (saved && !wasCompleted && task.completed) {
     document.dispatchEvent(new CustomEvent("notify:task-completed", {
-      detail: { taskId: task.id, title: task.title, completedAt: task.completedAt },
+      detail: {
+        taskId: task.id,
+        title: task.title,
+        completedAt: task.completedAt,
+        isRoutine: task.isRoutine === true,
+      },
     }));
   }
 }
@@ -1301,6 +1586,9 @@ form.addEventListener("submit", (event) => {
     id: crypto.randomUUID(),
     title,
     dueAt: dueInput.value ? new Date(dueInput.value).toISOString() : null,
+    category: categoryInput.value,
+    priority: priorityInput.value || "normal",
+    isRoutine: routineInput.checked,
     completed: false,
     subtasks: [],
     estimatedDurationMs: null,
@@ -1372,9 +1660,6 @@ intervalSelect.addEventListener("change", () => {
   checkReminders();
 });
 
-document.querySelector("#today-date").textContent =
-  new Intl.DateTimeFormat(undefined, { weekday: "short", month: "short", day: "numeric" }).format(new Date());
-
 render();
 renderBrainDump();
 document.dispatchEvent(new CustomEvent("notify:tasks-ready", {
@@ -1384,11 +1669,24 @@ document.dispatchEvent(new CustomEvent("notify:tasks-ready", {
       title: task.title,
       completedAt: task.completedAt,
     })),
+    tasks: tasks.map((task) => ({
+      id: task.id,
+      title: task.title,
+      completed: task.completed,
+      completedAt: task.completedAt,
+      isRoutine: task.isRoutine,
+      subtasks: task.subtasks,
+    })),
+    brainDumpEntries,
   },
 }));
+document.addEventListener("notify:toast", (event) => {
+  if (typeof event.detail?.message === "string") showToast(event.detail.message);
+});
 tickTimers();
 setInterval(checkReminders, 30_000);
 setInterval(tickTimers, 1_000);
+setInterval(renderDailyDashboard, 60_000);
 document.addEventListener("visibilitychange", () => {
   if (!document.hidden) tickTimers();
 });

@@ -4,24 +4,84 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="theme-color" content="#f6dce7">
-    <title>Get It Done — your kind accountability buddy</title>
+    <title>BloomList — your kind accountability garden</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="styles.css">
-    <link rel="stylesheet" href="forest.css">
-    <script src="forest.js" defer></script>
-    <script src="app.js" defer></script>
+    <link rel="stylesheet" href="forest.css?v=2">
+    <link rel="stylesheet" href="garden.css">
+    <link rel="stylesheet" href="companion.css?v=2">
+    <link rel="stylesheet" href="navigation.css?v=2">
+    <link rel="stylesheet" href="focus.css?v=2">
+    <link rel="stylesheet" href="achievements.css?v=2">
+    <script src="forest.js?v=2" defer></script>
+    <script src="garden.js" defer></script>
+    <script src="companion.js?v=2" defer></script>
+    <script src="navigation.js?v=2" defer></script>
+    <script src="achievements.js?v=2" defer></script>
+    <script src="focus.js?v=2" defer></script>
+    <script src="app.js?v=2" defer></script>
   </head>
   <body>
+    <div class="garden-atmosphere" id="garden-atmosphere" aria-hidden="true">
+      <div class="garden-sunlight"></div>
+      <span class="garden-cloud cloud-one"></span>
+      <span class="garden-cloud cloud-two"></span>
+      <div class="garden-wind"></div>
+      <div class="garden-theme-effects">
+        <div class="garden-tide"></div>
+        <div class="garden-mist"></div>
+      </div>
+      <div class="garden-butterflies">
+        <span class="garden-butterfly butterfly-one">
+          <svg viewBox="0 0 32 30">
+            <path class="butterfly-wing wing-left" d="M15 14C8 2 2 4 5 13c2 5 6 6 10 4Z"></path>
+            <path class="butterfly-wing wing-right" d="M17 14c7-12 13-10 10-1-2 5-6 6-10 4Z"></path>
+            <ellipse class="butterfly-body" cx="16" cy="15" rx="1.5" ry="6"></ellipse>
+          </svg>
+        </span>
+        <span class="garden-butterfly butterfly-two">
+          <svg viewBox="0 0 32 30">
+            <path class="butterfly-wing wing-left" d="M15 14C8 2 2 4 5 13c2 5 6 6 10 4Z"></path>
+            <path class="butterfly-wing wing-right" d="M17 14c7-12 13-10 10-1-2 5-6 6-10 4Z"></path>
+            <ellipse class="butterfly-body" cx="16" cy="15" rx="1.5" ry="6"></ellipse>
+          </svg>
+        </span>
+        <span class="garden-butterfly butterfly-three">
+          <svg viewBox="0 0 32 30">
+            <path class="butterfly-wing wing-left" d="M15 14C8 2 2 4 5 13c2 5 6 6 10 4Z"></path>
+            <path class="butterfly-wing wing-right" d="M17 14c7-12 13-10 10-1-2 5-6 6-10 4Z"></path>
+            <ellipse class="butterfly-body" cx="16" cy="15" rx="1.5" ry="6"></ellipse>
+          </svg>
+        </span>
+      </div>
+      <div class="garden-fireflies" id="garden-fireflies"></div>
+      <div class="garden-weather-particles" id="garden-weather-particles"></div>
+      <div class="garden-celebration-particles" id="garden-celebration-particles"></div>
+    </div>
     <div class="forest-parallax" id="forest-parallax" aria-hidden="true"></div>
-    <main class="page-shell">
+    <div class="app-shell">
+      <nav class="primary-nav" id="primary-nav" aria-label="BloomList pages">
+        <p class="nav-caption">YOUR GARDEN</p>
+        <div class="primary-nav-links">
+          <a class="nav-link" href="#today" data-page-link="today"><span aria-hidden="true">☀</span><span>Today</span></a>
+          <a class="nav-link" href="#brain-dump" data-page-link="brain-dump"><span aria-hidden="true">☁</span><span>Brain Dump</span></a>
+          <a class="nav-link" href="#my-tasks" data-page-link="my-tasks"><span aria-hidden="true">✓</span><span>My Tasks</span></a>
+          <a class="nav-link" href="#focus-room" data-page-link="focus-room"><span aria-hidden="true">◷</span><span>Focus Room</span></a>
+          <a class="nav-link" href="#my-forest" data-page-link="my-forest"><span aria-hidden="true">♧</span><span>My Forest</span></a>
+          <a class="nav-link" href="#fruit-shop" data-page-link="fruit-shop"><span aria-hidden="true">♡</span><span>Fruit Shop</span></a>
+          <a class="nav-link" href="#my-companion" data-page-link="my-companion"><span aria-hidden="true">❀</span><span>My Companion</span></a>
+          <a class="nav-link" href="#achievements" data-page-link="achievements"><span aria-hidden="true">✦</span><span>Achievements</span></a>
+        </div>
+      </nav>
+      <main class="page-shell" id="app-content">
       <header class="topbar">
-        <a class="brand" id="brand-link" href="#task-title" aria-label="Notify — go to your task list">
+        <a class="brand" id="brand-link" href="#today" aria-label="BloomList — go to Today">
           <span class="brand-mark" aria-hidden="true">✳</span>
-          <span class="brand-word">notify</span>
+          <span class="brand-word">BloomList</span>
         </a>
-        <a class="fruit-counter" id="forest-fruit-counter" href="#forest-shop" aria-label="0 fruits. Visit the background shop.">
+        <a class="fruit-counter" id="forest-fruit-counter" href="#fruit-shop" aria-label="0 fruits. Visit the fruit shop.">
           <span class="fruit-counter-icon" aria-hidden="true"></span>
           <span id="forest-fruit-balance">0</span>
           <span class="fruit-counter-label">fruits</span>
@@ -32,7 +92,7 @@
         </button>
       </header>
 
-      <section class="intro" aria-labelledby="page-title">
+      <section class="intro" data-app-view="today" aria-labelledby="page-title">
         <div class="intro-copy">
           <p class="eyebrow"><span class="sparkle" aria-hidden="true">✦</span> YOUR GENTLE ACCOUNTABILITY CLUB</p>
           <h1 id="page-title">Big things start<br>with <em>one little thing.</em></h1>
@@ -46,23 +106,46 @@
         </div>
       </section>
 
-      <section class="dashboard" aria-label="Your to-do list">
-        <div class="list-panel">
+      <section class="dashboard" id="task-dashboard" aria-label="Today and task management">
+        <div class="list-panel" data-app-view="my-tasks">
           <div class="list-heading">
             <div>
               <p class="eyebrow">YOUR LITTLE WINS</p>
-              <h2>Today’s list <span class="heading-heart" aria-hidden="true">♡</span></h2>
+              <h2>My tasks <span class="heading-heart" aria-hidden="true">♡</span></h2>
             </div>
             <div class="date-pill" id="today-date"></div>
           </div>
 
           <form class="add-form" id="add-form">
-            <label class="sr-only" for="task-title">What do you need to do?</label>
-            <input id="task-title" name="title" type="text" maxlength="120" placeholder="What’s on your mind?" required autocomplete="off">
-            <label class="sr-only" for="task-due">Optional due date and time</label>
-            <input class="due-input" id="task-due" name="due" type="datetime-local" aria-label="Optional due date and time">
-            <button type="submit" class="add-button"><span aria-hidden="true">＋</span> Add task</button>
-            <button type="submit" class="add-breakdown-button" name="action" value="breakdown">Add &amp; break it down</button>
+            <div class="task-input-row">
+              <label class="sr-only" for="task-title">What do you need to do?</label>
+              <input id="task-title" name="title" type="text" maxlength="120" placeholder="What’s on your mind?" required autocomplete="off">
+              <label class="sr-only" for="task-due">Optional due date and time</label>
+              <input class="due-input" id="task-due" name="due" type="datetime-local" aria-label="Optional due date and time">
+            </div>
+            <div class="task-options-row">
+              <label class="sr-only" for="task-category">Optional category</label>
+              <select id="task-category" name="category" aria-label="Optional task category">
+                <option value="">No category</option>
+                <option value="Personal">Personal</option>
+                <option value="Work">Work</option>
+                <option value="Study">Study</option>
+                <option value="Health">Health</option>
+                <option value="Errands">Errands</option>
+              </select>
+              <label class="sr-only" for="task-priority">Task priority</label>
+              <select id="task-priority" name="priority" aria-label="Task priority">
+                <option value="normal" selected>Regular</option>
+                <option value="high">Important</option>
+                <option value="low">Low pressure</option>
+              </select>
+              <label class="routine-toggle" for="task-routine">
+                <input id="task-routine" name="routine" type="checkbox">
+                <span>Personal routine</span>
+              </label>
+              <button type="submit" class="add-button"><span aria-hidden="true">＋</span> Add task</button>
+              <button type="submit" class="add-breakdown-button" name="action" value="breakdown">Add &amp; break it down</button>
+            </div>
           </form>
 
           <div class="list-tools">
@@ -81,6 +164,7 @@
             </label>
           </div>
 
+          <p class="sr-only" id="task-reorder-instructions">Drag the handle to reorder tasks, or open its menu and use Move up or Move down.</p>
           <ul class="task-list" id="task-list" aria-live="polite"></ul>
           <div class="empty-state" id="empty-state">
             <span class="empty-flower" aria-hidden="true">✿</span>
@@ -93,7 +177,51 @@
           </div>
         </div>
 
-        <aside class="side-panel">
+        <aside class="side-panel" data-app-view="today">
+          <section class="daily-dashboard" aria-labelledby="daily-dashboard-title">
+            <header class="daily-dashboard-heading">
+              <div>
+                <p class="eyebrow">A GENTLE CHECK-IN</p>
+                <h3 id="daily-dashboard-title">Today, gently</h3>
+              </div>
+              <span class="daily-dashboard-date" id="daily-dashboard-date"></span>
+            </header>
+            <div class="daily-dashboard-main">
+              <div class="daily-ring" id="daily-completion-ring" role="progressbar" aria-label="Today’s task completion" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+                <svg viewBox="0 0 120 120" aria-hidden="true">
+                  <circle class="daily-ring-track" cx="60" cy="60" r="50"></circle>
+                  <circle class="daily-ring-fill" id="daily-ring-fill" cx="60" cy="60" r="50"></circle>
+                </svg>
+                <span class="daily-ring-value" id="daily-completion-percent">0%</span>
+              </div>
+              <div class="daily-summary-copy">
+                <p class="daily-summary-label">TODAY’S MOMENTUM</p>
+                <p class="daily-summary-count" id="daily-completion-count">0 of 0 tasks complete</p>
+                <p class="daily-summary-note" id="daily-summary-note">Your day is open; begin whenever you like.</p>
+              </div>
+            </div>
+            <div class="daily-stat-grid" role="group" aria-label="Productivity statistics">
+              <div class="daily-stat">
+                <span>Done today</span>
+                <strong id="daily-done-count">0</strong>
+              </div>
+              <div class="daily-stat">
+                <span>Still to do</span>
+                <strong id="daily-open-count">0</strong>
+              </div>
+              <div class="daily-stat">
+                <span>Small steps done</span>
+                <strong id="daily-subtask-count">0</strong>
+              </div>
+            </div>
+            <div class="daily-challenge">
+              <p class="daily-challenge-label">A GENTLE DAILY CHALLENGE</p>
+              <p class="daily-challenge-text" id="daily-challenge-text">Choose one small thing when you’re ready.</p>
+              <span class="daily-challenge-progress" id="daily-challenge-progress">0 of 1 tiny wins</span>
+            </div>
+            <p class="daily-summary-text" id="daily-summary-text">A fresh day. You can decide what matters when you’re ready.</p>
+          </section>
+
           <div class="progress-card">
             <div class="progress-top">
               <div>
@@ -119,21 +247,41 @@
         </aside>
       </section>
 
-      <section class="forest-section" id="my-little-forest" aria-labelledby="forest-title">
+      <section class="today-summary-grid" data-app-view="today" aria-label="Today's priorities and deadlines">
+        <section class="today-summary-card" aria-labelledby="today-priorities-title">
+          <p class="eyebrow">A FEW THINGS TO NURTURE</p>
+          <h2 id="today-priorities-title">Your top priorities</h2>
+          <p class="today-summary-intro">A gentle shortlist from your open tasks. You can change priorities in My Tasks.</p>
+          <ol class="today-task-list" id="today-priority-list"></ol>
+          <p class="today-empty-note" id="today-priority-empty">Nothing urgent to decide. Add a task whenever you’re ready.</p>
+        </section>
+        <section class="today-summary-card" aria-labelledby="today-deadlines-title">
+          <p class="eyebrow">COMING UP</p>
+          <h2 id="today-deadlines-title">Upcoming deadlines</h2>
+          <ul class="today-task-list" id="today-deadline-list"></ul>
+          <p class="today-empty-note" id="today-deadline-empty">No deadlines on the horizon. You have room to breathe.</p>
+        </section>
+      </section>
+
+      <section class="forest-section" id="my-little-forest" data-app-view="my-forest" aria-labelledby="forest-title">
         <header class="forest-section-heading">
           <div>
             <p class="eyebrow">MY LITTLE FOREST</p>
             <h2 id="forest-title">Grow as you go <span aria-hidden="true">✦</span></h2>
             <p class="forest-intro">Every completed task helps something grow. No streaks, no rush.</p>
           </div>
-          <label class="forest-motion-toggle" for="forest-animations-toggle">
-            <input id="forest-animations-toggle" type="checkbox" checked>
-            <span>Gentle animations</span>
-          </label>
+          <div class="forest-section-tools">
+            <p class="garden-condition" id="garden-condition">A little garden weather</p>
+            <label class="forest-motion-toggle" for="forest-animations-toggle">
+              <input id="forest-animations-toggle" type="checkbox" checked>
+              <span>Gentle animations</span>
+            </label>
+          </div>
         </header>
 
         <div class="forest-current-card">
           <div class="forest-tree-art" id="forest-current-tree" aria-hidden="true"></div>
+          <span class="forest-decoration-display" id="forest-decoration-display" hidden aria-hidden="true"></span>
           <div class="forest-current-details">
             <p class="eyebrow">YOUR NEXT TREE</p>
             <h3 id="forest-growth-stage">A little sapling</h3>
@@ -160,7 +308,7 @@
         <p class="forest-status" id="forest-status" role="status" aria-live="polite"></p>
       </section>
 
-      <section class="forest-shop-section" id="forest-shop" aria-labelledby="forest-shop-title">
+      <section class="forest-shop-section" id="forest-shop" data-app-view="fruit-shop" aria-labelledby="forest-shop-title">
         <div class="forest-shop-heading">
           <div>
             <p class="eyebrow">A LITTLE CHANGE OF SCENERY</p>
@@ -169,10 +317,16 @@
           </div>
           <span class="forest-shop-balance"><span class="fruit-counter-icon" aria-hidden="true"></span><span id="forest-shop-fruit-balance">0</span> fruits</span>
         </div>
+        <div class="forest-shop-tabs" role="group" aria-label="Fruit shop categories">
+          <button type="button" class="forest-shop-tab is-active" data-shop-category="backgrounds" aria-pressed="true">Backgrounds</button>
+          <button type="button" class="forest-shop-tab" data-shop-category="decorations" aria-pressed="false">Garden decor</button>
+          <button type="button" class="forest-shop-tab" data-shop-category="species" aria-pressed="false">Tree species</button>
+          <button type="button" class="forest-shop-tab" data-shop-category="accessories" aria-pressed="false">Companion accessories</button>
+        </div>
         <div class="forest-shop-grid" id="forest-shop-grid"></div>
       </section>
 
-      <section class="brain-panel" aria-labelledby="brain-title">
+      <section class="brain-panel" data-app-view="brain-dump" aria-labelledby="brain-title">
         <div class="brain-heading">
           <div>
             <p class="eyebrow">A PLACE TO PUT IT DOWN</p>
@@ -192,8 +346,236 @@
         </div>
       </section>
 
+      <section class="focus-view" data-app-view="focus-room" aria-labelledby="focus-title">
+        <header class="view-heading">
+          <p class="eyebrow">A SOFTER PLACE TO BEGIN</p>
+          <h1 id="focus-title">Focus room</h1>
+          <p>Choose a little focus time. Pausing or changing your mind is always okay.</p>
+        </header>
+        <div class="focus-layout">
+          <section class="focus-timer-card" aria-label="Focus timer">
+            <div class="focus-mode-tabs" role="group" aria-label="Timer mode">
+              <button type="button" class="focus-mode-button is-active" data-focus-mode="focus" aria-pressed="true">Focus</button>
+              <button type="button" class="focus-mode-button" data-focus-mode="break" aria-pressed="false">Gentle break</button>
+            </div>
+            <label class="focus-duration-label" for="focus-duration">Session length</label>
+            <select id="focus-duration">
+              <option value="5">5 minutes</option>
+              <option value="15">15 minutes</option>
+              <option value="25" selected>25 minutes</option>
+              <option value="50">50 minutes</option>
+              <option value="custom">Custom</option>
+            </select>
+            <div class="focus-custom-row" id="focus-custom-row" hidden>
+              <label for="focus-custom-minutes">Custom minutes</label>
+              <input id="focus-custom-minutes" type="number" min="1" max="180" value="10">
+              <button type="button" id="focus-custom-apply">Set time</button>
+            </div>
+            <div class="focus-countdown" id="focus-countdown" role="timer" aria-live="off">25:00</div>
+            <div class="focus-progress-track" id="focus-progress" role="progressbar" aria-label="Focus session progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+              <span id="focus-progress-fill"></span>
+            </div>
+            <p class="focus-status" id="focus-status" role="status" aria-live="polite">Ready when you are.</p>
+            <div class="focus-controls">
+              <button class="focus-primary" id="focus-start" type="button">Start focus</button>
+              <button class="focus-secondary" id="focus-pause" type="button" disabled>Pause</button>
+              <button class="focus-secondary" id="focus-reset" type="button">Reset</button>
+            </div>
+            <label class="body-double-toggle">
+              <input type="checkbox" id="body-double-toggle">
+              <span>Turn on gentle body-doubling mode</span>
+            </label>
+            <p class="body-double-message" id="body-double-message" hidden>We’re here together. No video or outside users—just a calm little presence while you focus.</p>
+          </section>
+          <section class="focus-tools">
+            <article class="focus-info-card">
+              <p class="eyebrow">YOUR FOCUS PRACTICE</p>
+              <p><strong id="focus-session-count">0</strong> completed sessions</p>
+              <p><strong id="focus-total-time">0 min</strong> focused in total</p>
+              <p class="focus-gentle-note">Every session counts, however long it lasts.</p>
+            </article>
+            <article class="focus-parking-card">
+              <p class="eyebrow">PARK A DISTRACTION</p>
+              <h2>Save it for later</h2>
+              <form id="focus-distraction-form" class="focus-distraction-form">
+                <label class="sr-only" for="focus-distraction-input">Distraction to remember</label>
+                <input id="focus-distraction-input" maxlength="160" placeholder="A thought for later…" required>
+                <button type="submit">Park thought</button>
+              </form>
+              <ul id="focus-distraction-list" class="focus-distraction-list"></ul>
+              <p class="focus-parking-empty" id="focus-parking-empty">Your mind can let go of anything you park here.</p>
+            </article>
+          </section>
+        </div>
+      </section>
+
+      <section class="companion-view" data-app-view="my-companion" aria-labelledby="companion-page-title">
+        <header class="view-heading">
+          <p class="eyebrow">YOUR LITTLE GARDEN FRIEND</p>
+          <h1 id="companion-page-title">Dress Up Moss</h1>
+          <p>Pick a look Moss loves. Unlocks stay yours, and changing outfits never costs extra fruit.</p>
+        </header>
+        <div class="companion-workbench">
+          <section class="moss-preview-card" aria-label="Moss character preview">
+            <p class="eyebrow">YOUR COMPANION</p>
+            <div class="moss-preview-stage" id="moss-preview-stage">
+              <div class="moss-preview-avatar" id="moss-wardrobe-preview" aria-label="Moss outfit preview"></div>
+              <p class="moss-preview-name" id="moss-preview-name">Moss</p>
+              <p class="moss-preview-mood" id="moss-preview-mood">Ready for a little adventure.</p>
+            </div>
+            <div class="moss-pose-controls" role="group" aria-label="Preview Moss poses">
+              <button type="button" class="moss-pose-button is-active" data-moss-pose="calm" aria-pressed="true">Calm</button>
+              <button type="button" class="moss-pose-button" data-moss-pose="happy" aria-pressed="false">Happy</button>
+              <button type="button" class="moss-pose-button" data-moss-pose="cozy" aria-pressed="false">Cozy</button>
+            </div>
+            <div class="moss-name-settings">
+              <label for="moss-name-input">Companion name</label>
+              <input id="moss-name-input" type="text" maxlength="16" value="Moss">
+              <label for="moss-look-select">Moss’s color</label>
+              <select id="moss-look-select">
+                <option value="sage">Pastel green</option>
+                <option value="rose">Blush pink</option>
+                <option value="lavender">Soft lavender</option>
+              </select>
+              <button type="button" id="moss-save-settings">Save companion</button>
+            </div>
+            <div class="moss-equipped" aria-labelledby="moss-equipped-title">
+              <h2 id="moss-equipped-title">Currently equipped</h2>
+              <ul id="moss-equipped-summary"></ul>
+            </div>
+          </section>
+          <section class="moss-wardrobe-panel" aria-labelledby="moss-wardrobe-title">
+            <div class="moss-wardrobe-heading">
+              <div>
+                <p class="eyebrow">A LITTLE CLOSET FOR MOSS</p>
+                <h2 id="moss-wardrobe-title">Wardrobe</h2>
+              </div>
+              <span class="moss-wardrobe-balance"><span class="fruit-counter-icon" aria-hidden="true"></span><span id="moss-fruit-balance">0</span> fruits</span>
+            </div>
+            <div class="moss-wardrobe-tabs" role="group" aria-label="Wardrobe categories">
+              <button type="button" class="moss-wardrobe-tab is-active" data-wardrobe-category="hats" aria-pressed="true">Hats</button>
+              <button type="button" class="moss-wardrobe-tab" data-wardrobe-category="clothing" aria-pressed="false">Clothing</button>
+              <button type="button" class="moss-wardrobe-tab" data-wardrobe-category="accessories" aria-pressed="false">Accessories</button>
+              <button type="button" class="moss-wardrobe-tab" data-wardrobe-category="shoes" aria-pressed="false">Shoes</button>
+              <button type="button" class="moss-wardrobe-tab" data-wardrobe-category="effects" aria-pressed="false">Special effects</button>
+            </div>
+            <div class="moss-wardrobe-grid" id="moss-wardrobe-items"></div>
+            <p class="moss-wardrobe-note">Prices are one-time. Anything unlocked can be equipped or changed whenever you like.</p>
+            <p class="moss-wardrobe-status" id="moss-wardrobe-status" role="status" aria-live="polite"></p>
+          </section>
+        </div>
+      </section>
+
+      <section class="achievements-view" data-app-view="achievements" aria-labelledby="achievements-title">
+        <header class="view-heading">
+          <p class="eyebrow">YOUR LITTLE VICTORIES</p>
+          <h1 id="achievements-title">A garden of progress</h1>
+          <p>Personal milestones, gathered gently. No streaks, no comparisons—just your own journey.</p>
+        </header>
+        <div class="achievement-stats" aria-label="Achievement overview">
+          <article class="achievement-stat-card"><span>Achievements</span><strong id="achievement-total-unlocked">0</strong></article>
+          <article class="achievement-stat-card"><span>Tasks completed</span><strong id="achievement-total-tasks">0</strong></article>
+          <article class="achievement-stat-card"><span>Trees grown</span><strong id="achievement-total-trees">0</strong></article>
+          <article class="achievement-stat-card"><span>Focus sessions</span><strong id="achievement-total-focus">0</strong></article>
+          <article class="achievement-stat-card"><span>Fruits collected</span><strong id="achievement-total-fruits">0</strong></article>
+        </div>
+        <section class="achievement-gallery-section" aria-labelledby="achievement-gallery-title">
+          <div class="achievement-section-heading">
+            <div>
+              <p class="eyebrow">BADGES FROM YOUR JOURNEY</p>
+              <h2 id="achievement-gallery-title">Achievement gallery</h2>
+            </div>
+            <label class="achievement-sort-label" for="achievement-sort">Sort
+              <select id="achievement-sort">
+                <option value="category">By category</option>
+                <option value="recent">Recently unlocked</option>
+                <option value="progress">Most progress</option>
+              </select>
+            </label>
+          </div>
+          <div class="achievement-filters" role="group" aria-label="Filter achievements">
+            <button type="button" class="achievement-filter is-active" data-achievement-filter="all" aria-pressed="true">All achievements</button>
+            <button type="button" class="achievement-filter" data-achievement-filter="tasks" aria-pressed="false">Tasks</button>
+            <button type="button" class="achievement-filter" data-achievement-filter="forest" aria-pressed="false">Forest</button>
+            <button type="button" class="achievement-filter" data-achievement-filter="focus" aria-pressed="false">Focus</button>
+            <button type="button" class="achievement-filter" data-achievement-filter="personal" aria-pressed="false">Personal growth</button>
+          </div>
+          <div class="achievement-grid" id="achievement-grid"></div>
+        </section>
+        <div class="achievement-lower-grid">
+          <section class="achievement-records" aria-labelledby="personal-bests-title">
+            <p class="eyebrow">JUST FOR YOU</p>
+            <h2 id="personal-bests-title">My Personal Bests</h2>
+            <div id="personal-bests-list" class="personal-bests-list"></div>
+          </section>
+          <section class="achievement-history-section" aria-labelledby="achievement-history-title">
+            <p class="eyebrow">MOMENTS WORTH REMEMBERING</p>
+            <h2 id="achievement-history-title">Achievement history</h2>
+            <ol id="achievement-history" class="achievement-history"></ol>
+            <p id="achievement-history-empty" class="achievement-history-empty">Your milestones will be remembered here.</p>
+          </section>
+        </div>
+        <label class="achievement-celebration-toggle">
+          <input type="checkbox" id="achievement-celebrations-toggle" checked>
+          <span>Show gentle celebration when I unlock a badge</span>
+        </label>
+      </section>
+
       <footer class="page-footer">Made for progress, not perfection <span aria-hidden="true">♡</span></footer>
-    </main>
+      </main>
+    </div>
+    <dialog class="achievement-celebration" id="achievement-celebration" aria-labelledby="achievement-celebration-title">
+      <button class="achievement-celebration-close" id="achievement-celebration-close" type="button" aria-label="Close celebration">×</button>
+      <div class="celebration-petals" aria-hidden="true"><span>✿</span><span>✦</span><span>✿</span><span>✧</span></div>
+      <div class="celebration-badge" id="achievement-celebration-badge" aria-hidden="true">✦</div>
+      <p class="eyebrow">A LITTLE MOMENT TO CELEBRATE</p>
+      <h2 id="achievement-celebration-title">You grew a new milestone!</h2>
+      <p id="achievement-celebration-description"></p>
+      <button class="achievement-celebration-done" id="achievement-celebration-done" type="button">Lovely</button>
+    </dialog>
+    <aside class="companion-dock" id="companion-dock" data-mood="calm" data-look="sage" aria-label="Garden companion">
+      <section class="companion-bubble" id="companion-bubble" aria-label="Message from your garden companion">
+        <button class="companion-close" id="companion-close" type="button" aria-label="Dismiss companion message">×</button>
+        <p class="companion-eyebrow">YOUR GARDEN FRIEND</p>
+        <p class="companion-message" id="companion-message" role="status" aria-live="polite"></p>
+        <details class="companion-achievements">
+          <summary>My little milestones <span id="companion-achievement-count">0 of 5</span></summary>
+          <p class="companion-achievement-empty" id="companion-achievement-empty">Your first little win will appear here. No rush.</p>
+          <ul class="companion-achievement-list" id="companion-achievement-list"></ul>
+        </details>
+        <details class="companion-customizer">
+          <summary>Make me your own</summary>
+          <form id="companion-settings-form">
+            <label for="companion-name">My name</label>
+            <input id="companion-name" name="name" type="text" maxlength="16" required>
+            <label for="companion-look">My colors</label>
+            <select id="companion-look" name="look">
+              <option value="sage">Garden sage</option>
+              <option value="rose">Blush rose</option>
+              <option value="lavender">Soft lavender</option>
+            </select>
+            <button type="submit">Save my look</button>
+          </form>
+        </details>
+      </section>
+      <button class="companion-character" id="companion-character" type="button" aria-label="Your garden companion. Click for a message.">
+        <svg viewBox="0 0 78 82" aria-hidden="true">
+          <ellipse class="companion-shadow" cx="39" cy="75" rx="25" ry="5"></ellipse>
+          <path class="companion-stem" d="M39 32C39 23 38 19 34 14"></path>
+          <path class="companion-sprout companion-sprout-left" d="M36 21C22 23 17 16 19 8c9-1 16 3 19 12Z"></path>
+          <path class="companion-sprout companion-sprout-right" d="M40 20C44 8 53 6 61 10c-1 9-8 14-21 13Z"></path>
+          <path class="companion-body" d="M14 51C14 37 23 29 39 29s25 8 25 22c0 15-9 22-25 22S14 66 14 51Z"></path>
+          <ellipse class="companion-cheek" cx="25" cy="53" rx="4" ry="2.5"></ellipse>
+          <ellipse class="companion-cheek" cx="53" cy="53" rx="4" ry="2.5"></ellipse>
+          <ellipse class="companion-eye" cx="31" cy="47" rx="2.3" ry="3"></ellipse>
+          <ellipse class="companion-eye" cx="47" cy="47" rx="2.3" ry="3"></ellipse>
+          <path class="companion-mouth mouth-calm" d="M35 56Q39 59 43 56"></path>
+          <path class="companion-mouth mouth-happy" d="M34 54Q39 63 44 54"></path>
+          <path class="companion-mouth mouth-curious" d="M37 57Q40 54 43 57"></path>
+        </svg>
+        <span class="companion-name" id="companion-name-label">Moss</span>
+      </button>
+    </aside>
     <div class="toast" id="toast" role="status" aria-live="polite"></div>
   </body>
 </html>

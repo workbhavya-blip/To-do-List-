@@ -1,0 +1,549 @@
+.companion-dock {
+  position: fixed;
+  z-index: 4;
+  right: 20px;
+  bottom: 18px;
+  display: grid;
+  justify-items: end;
+  gap: 8px;
+  pointer-events: none;
+}
+
+.companion-bubble {
+  position: relative;
+  width: min(270px, calc(100vw - 32px));
+  padding: 15px 16px 13px;
+  border: 1px solid #efd5df;
+  border-radius: 15px 15px 4px 15px;
+  color: #604957;
+  background: rgba(255,253,254,.98);
+  box-shadow: 0 12px 30px rgba(90,49,68,.16);
+  pointer-events: auto;
+  animation: companion-message-in .26s ease-out;
+}
+
+.companion-bubble[hidden] { display: none; }
+.companion-close { position: absolute; top: 5px; right: 7px; display: grid; width: 25px; height: 25px; place-items: center; border: 0; border-radius: 50%; color: #aa8c9a; background: transparent; font-size: 19px; cursor: pointer; }
+.companion-close:hover { color: #a64e70; background: #fff0f4; }
+.companion-eyebrow { margin: 0 28px 7px 0; color: #ad6d84; font-size: 8px; font-weight: 700; letter-spacing: 1.4px; }
+.companion-message { min-height: 34px; margin: 0 0 9px; color: #705563; font-family: var(--font-body); font-size: 11px; line-height: 1.55; }
+.companion-achievements { border-top: 1px solid #f5e8ed; padding-top: 8px; }
+.companion-achievements summary { display: flex; width: 100%; align-items: center; justify-content: space-between; gap: 8px; color: #a65b77; font-size: 9px; font-weight: 700; cursor: pointer; list-style: none; }
+.companion-achievements summary::-webkit-details-marker { display: none; }
+.companion-achievements summary span { color: #ad8c9b; font-size: 8px; font-weight: 500; }
+.companion-achievement-empty { margin: 8px 0 0; color: #a18b96; font-size: 9px; line-height: 1.45; }
+.companion-achievement-list { display: grid; max-height: 164px; gap: 6px; overflow-y: auto; margin: 8px 0 0; padding: 0; list-style: none; }
+.companion-achievement { display: flex; align-items: center; gap: 8px; border: 1px solid #f4e8ed; border-radius: 8px; padding: 7px; background: #fffafb; }
+.companion-achievement-symbol { display: grid; width: 25px; height: 25px; flex: 0 0 auto; place-items: center; border-radius: 50%; color: #b76583; background: #fcebf1; font-size: 13px; }
+.companion-achievement-copy { min-width: 0; }
+.companion-achievement-copy strong { display: block; color: #775564; font-size: 9px; }
+.companion-achievement-copy p { margin: 2px 0 0; color: #a18b96; font-size: 8px; line-height: 1.4; }
+.companion-customizer { border-top: 1px solid #f5e8ed; padding-top: 8px; }
+.companion-customizer summary { width: fit-content; color: #a65b77; font-size: 9px; font-weight: 700; cursor: pointer; list-style: none; }
+.companion-customizer summary::-webkit-details-marker { display: none; }
+.companion-customizer summary::after { margin-left: 5px; content: "＋"; }
+.companion-customizer[open] summary::after { content: "−"; }
+.companion-customizer form { display: grid; gap: 5px; padding-top: 9px; }
+.companion-customizer label { color: #947a87; font-size: 9px; }
+.companion-customizer input, .companion-customizer select { width: 100%; min-width: 0; border: 1px solid #ecdce3; border-radius: 7px; padding: 7px 8px; color: #684c59; background: #fff; font-size: 10px; }
+.companion-customizer form button { justify-self: start; margin-top: 3px; border: 0; border-radius: 7px; padding: 7px 10px; color: #fff; background: #ba6382; font-size: 9px; font-weight: 700; cursor: pointer; }
+.companion-customizer form button:hover { background: #a94e71; }
+
+.companion-character {
+  position: relative;
+  display: grid;
+  width: 76px;
+  height: 88px;
+  justify-items: center;
+  align-content: center;
+  border: 1px solid rgba(207,164,181,.75);
+  border-radius: 45% 45% 38% 38%;
+  padding: 3px 4px 2px;
+  color: #806174;
+  background: linear-gradient(155deg, rgba(255,255,255,.97), rgba(255,244,248,.94));
+  box-shadow: 0 8px 24px rgba(103,59,80,.17);
+  cursor: pointer;
+  pointer-events: auto;
+}
+
+.companion-character:hover { box-shadow: 0 10px 28px rgba(103,59,80,.24); }
+.companion-character svg { display: block; width: 61px; height: 67px; overflow: visible; animation: companion-float 3.6s ease-in-out infinite; }
+.companion-name { margin-top: -3px; color: #8d6579; font-size: 8px; font-weight: 700; letter-spacing: .3px; }
+.companion-shadow { fill: rgba(91,65,81,.13); }
+.companion-stem { fill: none; stroke: #668d6c; stroke-width: 2; stroke-linecap: round; }
+.companion-sprout { fill: #85b58b; transform-box: fill-box; transform-origin: 50% 100%; animation: companion-leaf-sway 3s ease-in-out infinite alternate; }
+.companion-sprout-right { fill: #9dc79e; animation-delay: .4s; }
+.companion-body { fill: #a6cba3; stroke: #7da882; stroke-width: 1.2; transition: fill .25s, stroke .25s; }
+.companion-cheek { fill: #e890a9; opacity: .58; }
+.companion-eye { fill: #594350; transform-box: fill-box; transform-origin: center; animation: companion-blink 5.2s ease-in-out infinite; }
+.companion-eye:last-of-type { animation-delay: .12s; }
+.companion-mouth { fill: none; stroke: #684c59; stroke-width: 1.7; stroke-linecap: round; }
+.mouth-happy, .mouth-curious { display: none; }
+
+.companion-dock[data-look="rose"] .companion-body { fill: #f0b5c5; stroke: #d685a0; }
+.companion-dock[data-look="rose"] .companion-sprout { fill: #c28e9c; }
+.companion-dock[data-look="rose"] .companion-sprout-right { fill: #d7a2ae; }
+.companion-dock[data-look="lavender"] .companion-body { fill: #c8b7dc; stroke: #a794c1; }
+.companion-dock[data-look="lavender"] .companion-sprout { fill: #8da78f; }
+.companion-dock[data-look="lavender"] .companion-sprout-right { fill: #a8c0a6; }
+.companion-dock[data-mood="happy"] .mouth-calm,
+.companion-dock[data-mood="celebrating"] .mouth-calm { display: none; }
+.companion-dock[data-mood="happy"] .mouth-happy,
+.companion-dock[data-mood="celebrating"] .mouth-happy { display: block; }
+.companion-dock[data-mood="curious"] .mouth-calm { display: none; }
+.companion-dock[data-mood="curious"] .mouth-curious { display: block; }
+.companion-dock[data-mood="celebrating"] .companion-cheek { opacity: .95; }
+.companion-character.is-reacting svg { animation: companion-hop .65s cubic-bezier(.2,.8,.2,1) 3; }
+.companion-character.is-reacting::after { position: absolute; top: 4px; right: 1px; color: #d6a64f; content: "✦"; font-size: 17px; animation: sparkle-pop .8s ease-out infinite; }
+body.forest-motion-off .companion-character,
+body.forest-motion-off .companion-sprout,
+body.forest-motion-off .companion-eye,
+body.forest-motion-off .companion-character svg { animation: none; }
+body.forest-motion-off .companion-bubble { animation: none; }
+
+.companion-workbench {
+  display: grid;
+  grid-template-columns: minmax(260px, .78fr) minmax(0, 1.22fr);
+  align-items: start;
+  gap: 16px;
+  margin-bottom: 22px;
+}
+
+.moss-preview-card,
+.moss-wardrobe-panel {
+  min-width: 0;
+  border: 1px solid rgba(234, 209, 220, .88);
+  border-radius: 17px;
+  padding: 21px;
+  background: rgba(255, 253, 253, .96);
+  box-shadow: 0 12px 35px rgba(111, 55, 78, .055);
+}
+
+.moss-preview-card > .eyebrow {
+  text-align: center;
+}
+
+.moss-preview-stage {
+  min-height: 250px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  border: 1px solid #f3e5eb;
+  border-radius: 15px;
+  background:
+    radial-gradient(ellipse at 50% 77%, rgba(201, 229, 200, .55), transparent 47%),
+    linear-gradient(145deg, #fff7fa, #f8f6ee);
+}
+
+.moss-preview-avatar {
+  position: relative;
+  width: 205px;
+  height: 190px;
+  display: grid;
+  place-items: center;
+}
+
+.moss-preview-avatar svg {
+  width: 190px;
+  height: 190px;
+  overflow: visible;
+  animation: companion-float 3.6s ease-in-out infinite;
+}
+
+.moss-preview-name {
+  margin: -4px 0 2px;
+  color: #5a794f;
+  font-family: var(--font-display);
+  font-size: 20px;
+  font-weight: 700;
+}
+
+.moss-preview-mood {
+  margin: 0 0 12px;
+  color: #8d7a80;
+  font-size: 10px;
+}
+
+.moss-pose-controls {
+  display: flex;
+  justify-content: center;
+  gap: 5px;
+  margin: 12px 0 17px;
+}
+
+.moss-pose-button,
+.moss-wardrobe-tab {
+  border: 0;
+  border-radius: 99px;
+  padding: 8px 11px;
+  color: #907886;
+  background: #fbf0f4;
+  font-size: 9px;
+  cursor: pointer;
+}
+
+.moss-pose-button.is-active,
+.moss-wardrobe-tab.is-active {
+  color: #8b4960;
+  background: #f3dfe7;
+  font-weight: 700;
+}
+
+.moss-name-settings {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 6px;
+  border-top: 1px solid #f2e7eb;
+  padding-top: 14px;
+}
+
+.moss-name-settings label {
+  margin-top: 3px;
+  color: #8c7480;
+  font-size: 9px;
+  font-weight: 600;
+}
+
+.moss-name-settings input,
+.moss-name-settings select {
+  width: 100%;
+  min-width: 0;
+  border: 1px solid #efdee5;
+  border-radius: 8px;
+  padding: 8px 9px;
+  color: #684c59;
+  background: #fff;
+  font-size: 10px;
+}
+
+.moss-name-settings button {
+  justify-self: start;
+  margin-top: 4px;
+  border: 0;
+  border-radius: 8px;
+  padding: 8px 12px;
+  color: #fff;
+  background: #a56f82;
+  font-size: 9px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.moss-equipped {
+  margin-top: 15px;
+  border-top: 1px solid #f2e7eb;
+  padding-top: 13px;
+}
+
+.moss-equipped h2 {
+  margin-bottom: 7px;
+  color: #6d5962;
+  font-size: 17px;
+}
+
+.moss-equipped ul {
+  display: grid;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.moss-equipped li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  color: #8d7681;
+  font-size: 9px;
+}
+
+.moss-equipped li button {
+  border: 0;
+  padding: 4px;
+  color: #a44f6d;
+  background: transparent;
+  font-size: 8px;
+  cursor: pointer;
+}
+
+.moss-wardrobe-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.moss-wardrobe-heading .eyebrow {
+  margin-bottom: 5px;
+}
+
+.moss-wardrobe-heading h2 {
+  font-size: 26px;
+}
+
+.moss-wardrobe-balance {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  border: 1px solid #f0d7e1;
+  border-radius: 99px;
+  padding: 7px 9px;
+  color: #9e4e6d;
+  background: #fff;
+  font-size: 9px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.moss-wardrobe-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  margin: 17px 0 12px;
+}
+
+.moss-wardrobe-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 9px;
+}
+
+.moss-item-card {
+  min-width: 0;
+  display: grid;
+  grid-template-columns: 48px minmax(0, 1fr);
+  align-items: center;
+  column-gap: 9px;
+  border: 1px solid #f0e2e8;
+  border-radius: 11px;
+  padding: 10px;
+  background: #fff;
+  transition: transform .18s ease, box-shadow .18s ease, border-color .18s ease;
+}
+
+.moss-item-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 7px 16px rgba(111, 55, 78, .07);
+}
+
+.moss-item-card.is-locked {
+  background: #fdfafb;
+}
+
+.moss-item-card.is-equipped {
+  border-color: #b6d2b3;
+  background: #f8fcf6;
+}
+
+.moss-item-preview {
+  width: 46px;
+  height: 46px;
+  display: grid;
+  grid-row: span 3;
+  place-items: center;
+  border-radius: 12px;
+  color: #a55876;
+  background: linear-gradient(145deg, #fff0f5, #f6e8ed);
+  font-family: var(--font-display);
+  font-size: 22px;
+}
+
+.item-preview-clothing { color: #658398; background: linear-gradient(145deg, #eef5f8, #dce8ed); }
+.item-preview-accessories { color: #9377a6; background: linear-gradient(145deg, #f4eff9, #e9e1f1); }
+.item-preview-shoes { color: #9a765c; background: linear-gradient(145deg, #f7f0e8, #eee4d6); }
+.item-preview-effects { color: #b17e3e; background: linear-gradient(145deg, #fff7dc, #f8ecc4); }
+
+.moss-item-card h3 {
+  min-width: 0;
+  margin: 0;
+  color: #674d59;
+  font-family: var(--font-display);
+  font-size: 13px;
+}
+
+.moss-item-description {
+  grid-column: 2;
+  margin: 3px 0 7px;
+  color: #9a8490;
+  font-size: 8px;
+  line-height: 1.4;
+}
+
+.moss-item-footer {
+  grid-column: 2;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 5px;
+}
+
+.moss-item-price {
+  color: #a16d81;
+  font-size: 8px;
+}
+
+.moss-item-action {
+  border: 0;
+  border-radius: 7px;
+  padding: 6px 8px;
+  color: #fff;
+  background: #a55c79;
+  font-size: 8px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.moss-item-action:disabled {
+  color: #7e9a7a;
+  background: #eaf3e9;
+  cursor: default;
+}
+
+.moss-wardrobe-note,
+.moss-wardrobe-status {
+  margin: 12px 0 0;
+  color: #9b8791;
+  font-size: 9px;
+  line-height: 1.55;
+}
+
+.moss-wardrobe-status {
+  min-height: 14px;
+  color: #7b9276;
+  font-weight: 600;
+}
+
+.moss-svg .moss-limb {
+  fill: #9bc79b;
+  stroke: #77a47b;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.moss-svg .companion-body {
+  fill: #a8cfa3;
+  stroke: #7da882;
+  stroke-width: 2.4;
+}
+
+.moss-svg .moss-eye-white {
+  fill: #fffefa;
+  stroke: #78a07b;
+  stroke-width: 2;
+}
+
+.moss-svg .moss-pupil {
+  fill: #4c4a43;
+}
+
+.moss-svg .moss-cheek {
+  fill: #e890a9;
+  opacity: .48;
+}
+
+.moss-svg .moss-mouth,
+.moss-svg .moss-mouth-happy,
+.moss-svg .moss-mouth-rest,
+.moss-svg .moss-eye-rest {
+  fill: none;
+  stroke: #5e4d4d;
+  stroke-width: 3;
+  stroke-linecap: round;
+}
+
+.moss-svg .moss-mouth-happy,
+.moss-svg .moss-mouth-rest,
+.moss-svg .moss-eye-rest {
+  display: none;
+}
+
+.moss-svg[data-pose="happy"] .moss-mouth { display: none; }
+.moss-svg[data-pose="happy"] .moss-mouth-happy { display: block; }
+.moss-svg[data-pose="cozy"] .moss-pupil,
+.moss-svg[data-pose="cozy"] .moss-eye-white { display: none; }
+.moss-svg[data-pose="cozy"] .moss-eye-rest,
+.moss-svg[data-pose="cozy"] .moss-mouth-rest { display: block; }
+.moss-svg[data-pose="cozy"] .moss-mouth { display: none; }
+
+.companion-dock[data-look="sage"] .moss-body,
+.moss-preview-avatar[data-look="sage"] .moss-body { fill: #a8cfa3; }
+.companion-dock[data-look="rose"] .moss-body,
+.moss-preview-avatar[data-look="rose"] .moss-body { fill: #f0b5c5; stroke: #d685a0; }
+.companion-dock[data-look="lavender"] .moss-body,
+.moss-preview-avatar[data-look="lavender"] .moss-body { fill: #c8b7dc; stroke: #a794c1; }
+.companion-dock[data-look="rose"] .moss-limb,
+.moss-preview-avatar[data-look="rose"] .moss-limb { fill: #e3a9ba; stroke: #c6879d; }
+.companion-dock[data-look="lavender"] .moss-limb,
+.moss-preview-avatar[data-look="lavender"] .moss-limb { fill: #b5a4cc; stroke: #9986b6; }
+
+.moss-svg .moss-hat-art,
+.moss-svg .moss-clothing-art,
+.moss-svg .moss-accessory-art,
+.moss-svg .moss-shoes-art { transform-box: fill-box; transform-origin: center; animation: moss-item-settle .35s ease-out; }
+
+.effect-petal-drift path { animation: moss-petal-drift 3.6s ease-in-out infinite alternate; }
+.effect-petal-drift path:nth-child(2) { animation-delay: .6s; }
+.effect-petal-drift path:nth-child(3) { animation-delay: 1.2s; }
+.effect-soft-sparkles path,
+.effect-soft-sparkles circle { animation: moss-sparkle 2.2s ease-in-out infinite alternate; }
+.effect-soft-sparkles circle { animation-delay: .5s; }
+.effect-firefly-glow circle { fill: #f4d781; filter: drop-shadow(0 0 4px #f4d781); animation: moss-firefly 2.7s ease-in-out infinite alternate; }
+.effect-firefly-glow circle:nth-child(2) { animation-delay: .6s; }
+.effect-firefly-glow circle:nth-child(3) { animation-delay: 1.1s; }
+.effect-firefly-glow circle:nth-child(4) { animation-delay: 1.7s; }
+
+body.forest-motion-off .moss-svg,
+body.forest-motion-off .moss-svg *,
+body.forest-motion-off .moss-preview-avatar svg,
+body.forest-motion-off .moss-preview-avatar svg * { animation: none !important; }
+
+@keyframes moss-item-settle {
+  from { opacity: .55; transform: translateY(-3px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@keyframes moss-petal-drift {
+  to { transform: translate(3px, 5px) rotate(12deg); opacity: .58; }
+}
+@keyframes moss-sparkle {
+  from { opacity: .55; }
+  to { opacity: 1; }
+}
+@keyframes moss-firefly {
+  from { opacity: .45; }
+  to { opacity: 1; }
+}
+
+@keyframes companion-float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-4px); } }
+@keyframes companion-leaf-sway { from { transform: rotate(-7deg); } to { transform: rotate(7deg); } }
+@keyframes companion-blink { 0%, 93%, 100% { transform: scaleY(1); } 96% { transform: scaleY(.12); } }
+@keyframes companion-hop { 0%, 100% { transform: translateY(0) rotate(0); } 35% { transform: translateY(-13px) rotate(-5deg); } 70% { transform: translateY(-3px) rotate(5deg); } }
+@keyframes companion-message-in { from { opacity: 0; transform: translateY(6px) scale(.98); } to { opacity: 1; transform: translateY(0) scale(1); } }
+
+@media (max-width: 760px) {
+  .companion-dock { bottom: 82px; }
+  .companion-workbench { grid-template-columns: minmax(0, 1fr); }
+  .moss-preview-card { order: 0; }
+  .moss-wardrobe-panel { order: 1; }
+}
+
+@media (max-width: 520px) {
+  .companion-dock { right: 10px; bottom: 82px; }
+  .companion-character { width: 66px; height: 77px; }
+  .companion-character svg { width: 54px; height: 59px; }
+  .companion-bubble { width: min(258px, calc(100vw - 24px)); }
+  .moss-preview-card, .moss-wardrobe-panel { padding: 16px; }
+  .moss-wardrobe-grid { grid-template-columns: minmax(0, 1fr); }
+  .moss-wardrobe-tabs { gap: 4px; }
+  .moss-wardrobe-tab { padding: 7px 8px; font-size: 8px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .companion-character svg, .companion-sprout, .companion-eye, .companion-bubble { animation: none; }
+  .moss-svg .moss-hat-art, .moss-svg .moss-clothing-art,
+  .moss-svg .moss-accessory-art, .moss-svg .moss-shoes-art { animation: none; }
+  .moss-preview-avatar svg, .moss-preview-avatar svg * { animation: none !important; }
+}

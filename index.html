@@ -1,0 +1,199 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#f6dce7">
+    <title>Get It Done — your kind accountability buddy</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="forest.css">
+    <script src="forest.js" defer></script>
+    <script src="app.js" defer></script>
+  </head>
+  <body>
+    <div class="forest-parallax" id="forest-parallax" aria-hidden="true"></div>
+    <main class="page-shell">
+      <header class="topbar">
+        <a class="brand" id="brand-link" href="#task-title" aria-label="Notify — go to your task list">
+          <span class="brand-mark" aria-hidden="true">✳</span>
+          <span class="brand-word">notify</span>
+        </a>
+        <a class="fruit-counter" id="forest-fruit-counter" href="#forest-shop" aria-label="0 fruits. Visit the background shop.">
+          <span class="fruit-counter-icon" aria-hidden="true"></span>
+          <span id="forest-fruit-balance">0</span>
+          <span class="fruit-counter-label">fruits</span>
+        </a>
+        <button class="reminder-button" id="reminder-toggle" type="button">
+          <span class="bell" aria-hidden="true">♧</span>
+          <span id="reminder-label">Turn on reminders</span>
+        </button>
+      </header>
+
+      <section class="intro" aria-labelledby="page-title">
+        <div class="intro-copy">
+          <p class="eyebrow"><span class="sparkle" aria-hidden="true">✦</span> YOUR GENTLE ACCOUNTABILITY CLUB</p>
+          <h1 id="page-title">Big things start<br>with <em>one little thing.</em></h1>
+          <p class="intro-text">Make a promise to yourself. We’ll keep you on track, one kind nudge at a time.</p>
+        </div>
+        <div class="flower-art" aria-hidden="true">
+          <span class="flower flower-one">✿</span>
+          <span class="flower flower-two">✿</span>
+          <span class="flower flower-three">✿</span>
+          <span class="flower-center">today<br>is yours</span>
+        </div>
+      </section>
+
+      <section class="dashboard" aria-label="Your to-do list">
+        <div class="list-panel">
+          <div class="list-heading">
+            <div>
+              <p class="eyebrow">YOUR LITTLE WINS</p>
+              <h2>Today’s list <span class="heading-heart" aria-hidden="true">♡</span></h2>
+            </div>
+            <div class="date-pill" id="today-date"></div>
+          </div>
+
+          <form class="add-form" id="add-form">
+            <label class="sr-only" for="task-title">What do you need to do?</label>
+            <input id="task-title" name="title" type="text" maxlength="120" placeholder="What’s on your mind?" required autocomplete="off">
+            <label class="sr-only" for="task-due">Optional due date and time</label>
+            <input class="due-input" id="task-due" name="due" type="datetime-local" aria-label="Optional due date and time">
+            <button type="submit" class="add-button"><span aria-hidden="true">＋</span> Add task</button>
+            <button type="submit" class="add-breakdown-button" name="action" value="breakdown">Add &amp; break it down</button>
+          </form>
+
+          <div class="list-tools">
+            <div class="filters" role="group" aria-label="Filter tasks">
+              <button class="filter active" data-filter="all" type="button" aria-pressed="true">All <span id="all-count">0</span></button>
+              <button class="filter" data-filter="active" type="button" aria-pressed="false">To do <span id="active-count">0</span></button>
+              <button class="filter" data-filter="done" type="button" aria-pressed="false">Done <span id="done-count">0</span></button>
+            </div>
+            <label class="interval-control" for="reminder-interval">Nudge me every
+              <select id="reminder-interval" aria-label="Reminder interval">
+                <option value="5">5 min</option>
+                <option value="15" selected>15 min</option>
+                <option value="30">30 min</option>
+                <option value="60">1 hour</option>
+              </select>
+            </label>
+          </div>
+
+          <ul class="task-list" id="task-list" aria-live="polite"></ul>
+          <div class="empty-state" id="empty-state">
+            <span class="empty-flower" aria-hidden="true">✿</span>
+            <p class="empty-title">A fresh page, just for you.</p>
+            <p>Add a task above, then choose “Break it down” to split it into smaller steps.</p>
+          </div>
+          <div class="list-footer">
+            <span id="task-summary">A little progress is still progress.</span>
+            <button class="text-button" id="clear-done" type="button" hidden>Clear completed</button>
+          </div>
+        </div>
+
+        <aside class="side-panel">
+          <div class="progress-card">
+            <div class="progress-top">
+              <div>
+                <p class="eyebrow">YOUR MOMENTUM</p>
+                <h3>You’re showing up.</h3>
+              </div>
+              <span class="progress-icon" aria-hidden="true">♡</span>
+            </div>
+            <div class="progress-track" role="progressbar" aria-label="Tasks completed" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="progress-bar">
+              <span id="progress-fill"></span>
+            </div>
+            <p class="progress-caption" id="progress-caption">Every checked box is a win.</p>
+          </div>
+
+          <div class="note-card">
+            <span class="note-sparkle" aria-hidden="true">✦</span>
+            <p class="eyebrow">A NOTE FROM YOUR FUTURE SELF</p>
+            <p class="note-quote">“You don’t have to do it all. Just the next thing.”</p>
+            <span class="note-signoff">you’ve got this <span aria-hidden="true">♡</span></span>
+          </div>
+
+          <p class="privacy-note"><span aria-hidden="true">⌂</span> Your list stays on this device. Reminders work while this page is open.</p>
+        </aside>
+      </section>
+
+      <section class="forest-section" id="my-little-forest" aria-labelledby="forest-title">
+        <header class="forest-section-heading">
+          <div>
+            <p class="eyebrow">MY LITTLE FOREST</p>
+            <h2 id="forest-title">Grow as you go <span aria-hidden="true">✦</span></h2>
+            <p class="forest-intro">Every completed task helps something grow. No streaks, no rush.</p>
+          </div>
+          <label class="forest-motion-toggle" for="forest-animations-toggle">
+            <input id="forest-animations-toggle" type="checkbox" checked>
+            <span>Gentle animations</span>
+          </label>
+        </header>
+
+        <div class="forest-current-card">
+          <div class="forest-tree-art" id="forest-current-tree" aria-hidden="true"></div>
+          <div class="forest-current-details">
+            <p class="eyebrow">YOUR NEXT TREE</p>
+            <h3 id="forest-growth-stage">A little sapling</h3>
+            <p class="forest-growth-message" id="forest-growth-message">Each task is a little bit of sunshine.</p>
+            <div class="forest-progress-track" id="forest-growth-progress" role="progressbar" aria-label="Progress toward your next tree" aria-valuemin="0" aria-valuemax="5" aria-valuenow="0">
+              <span id="forest-growth-fill"></span>
+            </div>
+            <p class="forest-progress-label" id="forest-growth-label">0 of 5 tasks · One small step at a time.</p>
+          </div>
+          <div class="forest-effects" id="forest-effects" aria-hidden="true"></div>
+        </div>
+
+        <div class="forest-collection">
+          <div class="forest-collection-heading">
+            <div>
+              <p class="eyebrow">YOUR GROWING COLLECTION</p>
+              <h3>Trees you’ve grown</h3>
+            </div>
+            <span class="forest-tree-count" id="forest-tree-count">0 trees</span>
+          </div>
+          <div class="forest-tree-grid" id="forest-tree-grid"></div>
+          <p class="forest-empty" id="forest-empty">Your first tree is getting ready to grow.</p>
+        </div>
+        <p class="forest-status" id="forest-status" role="status" aria-live="polite"></p>
+      </section>
+
+      <section class="forest-shop-section" id="forest-shop" aria-labelledby="forest-shop-title">
+        <div class="forest-shop-heading">
+          <div>
+            <p class="eyebrow">A LITTLE CHANGE OF SCENERY</p>
+            <h2 id="forest-shop-title">Background garden</h2>
+            <p class="forest-intro">Collect a fruit from each grown tree, then spend them on a view you love.</p>
+          </div>
+          <span class="forest-shop-balance"><span class="fruit-counter-icon" aria-hidden="true"></span><span id="forest-shop-fruit-balance">0</span> fruits</span>
+        </div>
+        <div class="forest-shop-grid" id="forest-shop-grid"></div>
+      </section>
+
+      <section class="brain-panel" aria-labelledby="brain-title">
+        <div class="brain-heading">
+          <div>
+            <p class="eyebrow">A PLACE TO PUT IT DOWN</p>
+            <h2 id="brain-title">Brain dump <span aria-hidden="true">✦</span></h2>
+            <p class="brain-intro">Catch the thought now. Figure out what to do with it later.</p>
+          </div>
+        </div>
+        <form class="brain-add-form" id="brain-add-form">
+          <label class="sr-only" for="brain-input">Capture a thought</label>
+          <input id="brain-input" name="thought" type="text" maxlength="500" placeholder="A thought, idea, reminder…" required autocomplete="off">
+          <button type="submit" class="add-button"><span aria-hidden="true">＋</span> Capture</button>
+        </form>
+        <ul class="brain-list" id="brain-list" aria-live="polite"></ul>
+        <div class="brain-empty" id="brain-empty">
+          <span aria-hidden="true">☁</span>
+          <p>Nothing to hold in your head right now.</p>
+        </div>
+      </section>
+
+      <footer class="page-footer">Made for progress, not perfection <span aria-hidden="true">♡</span></footer>
+    </main>
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  </body>
+</html>

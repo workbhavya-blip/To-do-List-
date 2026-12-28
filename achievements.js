@@ -224,7 +224,11 @@ function renderAchievementGallery() {
     const badge = document.createElement("div");
     badge.className = `achievement-badge badge-${achievement.category}`;
     badge.setAttribute("aria-hidden", "true");
-    badge.textContent = achievement.badge;
+    if (/^\d+$/.test(achievement.badge)) {
+      badge.textContent = achievement.badge;
+    } else {
+      badge.append(window.BloomIcons.create(window.BloomIcons.forSymbol(achievement.badge)));
+    }
     const content = document.createElement("div");
     content.className = "achievement-card-copy";
     const category = document.createElement("p");
@@ -341,7 +345,12 @@ function showAchievementCelebration(achievement) {
   if (!achievementState.celebrationsEnabled) return;
   document.querySelector("#achievement-celebration-title").textContent = `${achievement.name} is yours!`;
   document.querySelector("#achievement-celebration-description").textContent = achievement.description;
-  document.querySelector("#achievement-celebration-badge").textContent = achievement.badge;
+  const celebrationBadge = document.querySelector("#achievement-celebration-badge");
+  if (/^\d+$/.test(achievement.badge)) {
+    celebrationBadge.textContent = achievement.badge;
+  } else {
+    celebrationBadge.replaceChildren(window.BloomIcons.create(window.BloomIcons.forSymbol(achievement.badge)));
+  }
   if (typeof achievementDialog.showModal === "function") achievementDialog.showModal();
 }
 
@@ -361,12 +370,33 @@ function updateUnlocks(celebrate = false) {
 
   saveAchievementState();
   renderAchievements();
+  for (const achievement of newlyUnlocked) {
+    document.dispatchEvent(new CustomEvent("notify:achievement-unlocked", {
+      detail: {
+        id: achievement.id,
+        title: achievement.name,
+        unlockedAt: achievementState.unlockedAt[achievement.id],
+      },
+    }));
+  }
   if (celebrate) {
     const achievement = newlyUnlocked[0];
     if (achievement.id !== lastUnlockedId) {
       lastUnlockedId = achievement.id;
       showAchievementCelebration(achievement);
     }
+
+    window.BloomListAchievements = Object.freeze({
+      getUnlockedSnapshot() {
+        return ACHIEVEMENTS
+          .filter((achievement) => Object.prototype.hasOwnProperty.call(achievementState.unlockedAt, achievement.id))
+          .map((achievement) => ({
+            id: achievement.id,
+            title: achievement.name,
+            unlockedAt: achievementState.unlockedAt[achievement.id],
+          }));
+      },
+    });
   }
 }
 

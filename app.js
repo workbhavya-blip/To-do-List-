@@ -783,6 +783,7 @@ function render() {
   const active = tasks.filter((task) => !task.completed).length;
   const done = tasks.length - active;
   renderDailyDashboard();
+  renderLevelHud();
   document.querySelector("#all-count").textContent = String(tasks.length);
   document.querySelector("#active-count").textContent = String(active);
   document.querySelector("#done-count").textContent = String(done);
@@ -1066,12 +1067,19 @@ function toggleSubtask(taskId, subtaskId, completed) {
   if (!subtask) return;
   const wasCompleted = subtask.completed;
   subtask.completed = completed;
+  subtask.completedAt = completed ? new Date().toISOString() : null;
   if (completed && highlightedSubtaskId === subtaskId) highlightedSubtaskId = null;
   const saved = saveTasks();
   render();
   if (saved && completed && !wasCompleted) {
     document.dispatchEvent(new CustomEvent("notify:subtask-completed", {
-      detail: { subtaskId, taskId, completedAt: new Date().toISOString() },
+      detail: {
+        subtaskId,
+        taskId,
+        taskTitle: task.title,
+        subtaskTitle: subtask.title,
+        completedAt: subtask.completedAt,
+      },
     }));
   }
 }
@@ -1140,6 +1148,16 @@ function localDateKey(value) {
   const date = new Date(value);
   if (Number.isNaN(date.getTime())) return "";
   return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`;
+}
+
+function renderLevelHud() {
+  const { level, experience } = window.BloomListForest.getProgressSnapshot();
+  document.querySelector("#player-level").textContent = String(level);
+  document.querySelector("#player-xp-label").textContent = `${experience} / 100 XP`;
+  document.querySelector("#player-xp-fill").style.width = `${experience}%`;
+  const progress = document.querySelector("#player-xp-progress");
+  progress.setAttribute("aria-valuenow", String(experience));
+  progress.setAttribute("aria-valuetext", `Level ${level}, ${experience} of 100 experience`);
 }
 
 function renderDailyDashboard() {
@@ -1523,7 +1541,7 @@ function deleteTask(id) {
 
 function notifyForTask(task) {
   if (!("Notification" in window) || Notification.permission !== "granted") return;
-  const notification = new Notification("A little nudge from your list ♡", {
+  const notification = new Notification("A little nudge from your list", {
     body: `Still on your list: ${task.title}`,
     tag: `task-${task.id}`,
     renotify: true,
@@ -1660,6 +1678,8 @@ intervalSelect.addEventListener("change", () => {
   checkReminders();
 });
 
+document.addEventListener("notify:forest-ready", renderLevelHud);
+document.addEventListener("notify:task-completed", renderLevelHud);
 render();
 renderBrainDump();
 document.dispatchEvent(new CustomEvent("notify:tasks-ready", {

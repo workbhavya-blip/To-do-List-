@@ -380,7 +380,7 @@ function renderTreeCollection() {
     } else {
       const collected = document.createElement("span");
       collected.className = "forest-collected-label";
-      collected.textContent = "Collected ✓";
+      collected.textContent = "Collected";
       detail.append(collected);
     }
     card.append(summary, detail);
@@ -459,9 +459,7 @@ function renderMarketItems(category) {
     card.className = `forest-shop-card forest-market-card${selected ? " is-selected" : ""}`;
     const preview = document.createElement("div");
     preview.className = `forest-market-preview market-${category}`;
-    const illustration = document.createElement("span");
-    illustration.textContent = item.symbol;
-    illustration.setAttribute("aria-hidden", "true");
+    const illustration = window.BloomIcons.create(window.BloomIcons.forSymbol(item.symbol), "pixel-icon market-pixel-icon");
     preview.append(illustration);
     const title = document.createElement("h3");
     title.textContent = item.name;
@@ -581,7 +579,11 @@ function renderForest() {
     document.querySelector("#companion-dock").dataset.accessory = forest.selectedAccessory || "";
   }
   const decoration = FOREST_MARKET.decorations.find((item) => item.id === forest.selectedDecoration);
-  forestDecorationDisplay.textContent = decoration ? decoration.symbol : "";
+  forestDecorationDisplay.replaceChildren(
+    ...(decoration
+      ? [window.BloomIcons.create(window.BloomIcons.forSymbol(decoration.symbol))]
+      : []),
+  );
   forestDecorationDisplay.hidden = !decoration;
   if (decoration) forestDecorationDisplay.setAttribute("aria-label", `Applied garden decoration: ${decoration.name}`);
   renderCurrentTree();
@@ -635,7 +637,7 @@ function animateGrowth(matured) {
   if (matured) {
     const sparkle = document.createElement("span");
     sparkle.className = "forest-maturity-sparkle";
-    sparkle.textContent = "✦";
+    sparkle.append(window.BloomIcons.create("sparkle"));
     effects.append(sparkle);
     sparkle.addEventListener("animationend", () => sparkle.remove(), { once: true });
   }
@@ -806,6 +808,12 @@ function purchaseCompanionWardrobeItem(itemId) {
 }
 
 window.BloomListForest = Object.freeze({
+  getProgressSnapshot() {
+    return {
+      level: forest.trees.length + 1,
+      experience: Math.round((forest.currentTreeProgress / TASKS_PER_TREE) * 100),
+    };
+  },
   getWardrobeSnapshot() {
     return {
       fruitBalance: forest.fruitBalance,

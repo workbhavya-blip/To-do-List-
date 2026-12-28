@@ -3,21 +3,23 @@
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="theme-color" content="#f6dce7">
+    <meta name="theme-color" content="#e8eedb">
     <title>BloomList — your kind accountability garden</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;500;600;700;800&family=Press+Start+2P&family=Silkscreen:wght@400;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="styles.css">
     <link rel="stylesheet" href="forest.css?v=4">
     <link rel="stylesheet" href="garden.css">
     <link rel="stylesheet" href="companion.css?v=2">
-    <link rel="stylesheet" href="navigation.css?v=2">
+    <link rel="stylesheet" href="navigation.css?v=4">
     <link rel="stylesheet" href="focus.css?v=2">
     <link rel="stylesheet" href="achievements.css?v=2">
     <link rel="stylesheet" href="auth.css?v=2">
+    <link rel="stylesheet" href="pixel-theme.css?v=5">
+    <script src="pixel-icons.js" defer></script>
     <script src="supabase-config.js?v=1" defer></script>
-    <script src="auth-bootstrap.js?v=5" defer></script>
+    <script src="auth-bootstrap.js?v=7" defer></script>
   </head>
   <body>
     <div id="bloomlist-app" hidden>
@@ -62,20 +64,22 @@
       <nav class="primary-nav" id="primary-nav" aria-label="BloomList pages">
         <p class="nav-caption">YOUR GARDEN</p>
         <div class="primary-nav-links">
-          <a class="nav-link" href="#today" data-page-link="today"><span aria-hidden="true">☀</span><span>Today</span></a>
-          <a class="nav-link" href="#brain-dump" data-page-link="brain-dump"><span aria-hidden="true">☁</span><span>Brain Dump</span></a>
-          <a class="nav-link" href="#my-tasks" data-page-link="my-tasks"><span aria-hidden="true">✓</span><span>My Tasks</span></a>
-          <a class="nav-link" href="#focus-room" data-page-link="focus-room"><span aria-hidden="true">◷</span><span>Focus Room</span></a>
-          <a class="nav-link" href="#my-forest" data-page-link="my-forest"><span aria-hidden="true">♧</span><span>My Forest</span></a>
-          <a class="nav-link" href="#fruit-shop" data-page-link="fruit-shop"><span aria-hidden="true">♡</span><span>Fruit Shop</span></a>
-          <a class="nav-link" href="#my-companion" data-page-link="my-companion"><span aria-hidden="true">❀</span><span>My Companion</span></a>
-          <a class="nav-link" href="#achievements" data-page-link="achievements"><span aria-hidden="true">✦</span><span>Achievements</span></a>
+          <a class="nav-link" href="#today" data-page-link="today"><svg class="pixel-icon" aria-hidden="true"><use href="pixel-art-icons.svg#sun"></use></svg><span>Today</span></a>
+          <a class="nav-link" href="#brain-dump" data-page-link="brain-dump"><svg class="pixel-icon" aria-hidden="true"><use href="pixel-art-icons.svg#cloud"></use></svg><span>Brain Dump</span></a>
+          <a class="nav-link" href="#my-tasks" data-page-link="my-tasks"><svg class="pixel-icon" aria-hidden="true"><use href="pixel-art-icons.svg#checklist"></use></svg><span>My Tasks</span></a>
+          <a class="nav-link" href="#focus-room" data-page-link="focus-room"><svg class="pixel-icon" aria-hidden="true"><use href="pixel-art-icons.svg#clock"></use></svg><span>Focus Room</span></a>
+          <a class="nav-link" href="#my-forest" data-page-link="my-forest"><svg class="pixel-icon" aria-hidden="true"><use href="pixel-art-icons.svg#tree"></use></svg><span>My Forest</span></a>
+          <a class="nav-link" href="#fruit-shop" data-page-link="fruit-shop"><svg class="pixel-icon" aria-hidden="true"><use href="pixel-art-icons.svg#berry"></use></svg><span>Fruit Shop</span></a>
+          <a class="nav-link" href="#my-companion" data-page-link="my-companion"><svg class="pixel-icon" aria-hidden="true"><use href="pixel-art-icons.svg#frog"></use></svg><span>My Companion</span></a>
+          <a class="nav-link" href="#achievements" data-page-link="achievements"><svg class="pixel-icon" aria-hidden="true"><use href="pixel-art-icons.svg#trophy"></use></svg><span>Achievements</span></a>
+          <a class="nav-link" href="#daily-login-calendar" data-page-link="daily-login-calendar"><svg class="pixel-icon" aria-hidden="true"><use href="pixel-art-icons.svg#calendar"></use></svg><span>Daily Login Calendar</span></a>
+          <a class="nav-link" href="#yearly-goals" data-page-link="yearly-goals"><svg class="pixel-icon" aria-hidden="true"><use href="pixel-art-icons.svg#checklist"></use></svg><span>Yearly Goals</span></a>
         </div>
       </nav>
       <main class="page-shell" id="app-content">
       <header class="topbar">
         <a class="brand" id="brand-link" href="#today" aria-label="BloomList — go to Today">
-          <span class="brand-mark" aria-hidden="true">✳</span>
+          <span class="brand-mark" aria-hidden="true"><svg class="pixel-icon"><use href="pixel-art-icons.svg#flower"></use></svg></span>
           <span class="brand-word">BloomList</span>
         </a>
         <div class="account-controls" id="account-controls" hidden>
@@ -84,27 +88,29 @@
           <button type="button" class="logout-button" id="logout-button">Log out</button>
         </div>
         <a class="fruit-counter" id="forest-fruit-counter" href="#fruit-shop" aria-label="0 fruits. Visit the fruit shop.">
-          <span class="fruit-counter-icon" aria-hidden="true"></span>
+          <span class="fruit-counter-icon" aria-hidden="true"><svg class="pixel-icon"><use href="pixel-art-icons.svg#berry"></use></svg></span>
           <span id="forest-fruit-balance">0</span>
           <span class="fruit-counter-label">fruits</span>
         </a>
         <button class="reminder-button" id="reminder-toggle" type="button">
-          <span class="bell" aria-hidden="true">♧</span>
+          <span class="bell" aria-hidden="true"><svg class="pixel-icon"><use href="pixel-art-icons.svg#leaf"></use></svg></span>
           <span id="reminder-label">Turn on reminders</span>
         </button>
       </header>
       <p class="auth-sync-status" id="auth-sync-status" role="status" aria-live="polite" hidden></p>
+      <p class="growth-sync-status" id="growth-sync-status" role="status" aria-live="polite" hidden></p>
+      <p class="growth-reminder-notice" id="growth-reminder-notice" role="status" aria-live="polite" hidden></p>
 
       <section class="intro" data-app-view="today" aria-labelledby="page-title">
         <div class="intro-copy">
-          <p class="eyebrow"><span class="sparkle" aria-hidden="true">✦</span> YOUR GENTLE ACCOUNTABILITY CLUB</p>
+          <p class="eyebrow"><span class="sparkle" aria-hidden="true"><svg class="pixel-icon"><use href="pixel-art-icons.svg#sparkle"></use></svg></span> YOUR GENTLE ACCOUNTABILITY CLUB</p>
           <h1 id="page-title">Big things start<br>with <em>one little thing.</em></h1>
           <p class="intro-text">Make a promise to yourself. We’ll keep you on track, one kind nudge at a time.</p>
         </div>
         <div class="flower-art" aria-hidden="true">
-          <span class="flower flower-one">✿</span>
-          <span class="flower flower-two">✿</span>
-          <span class="flower flower-three">✿</span>
+          <span class="flower flower-one"><svg class="pixel-icon"><use href="pixel-art-icons.svg#flower"></use></svg></span>
+          <span class="flower flower-two"><svg class="pixel-icon"><use href="pixel-art-icons.svg#flower"></use></svg></span>
+          <span class="flower flower-three"><svg class="pixel-icon"><use href="pixel-art-icons.svg#flower"></use></svg></span>
           <span class="flower-center">today<br>is yours</span>
         </div>
       </section>
@@ -114,7 +120,7 @@
           <div class="list-heading">
             <div>
               <p class="eyebrow">YOUR LITTLE WINS</p>
-              <h2>My tasks <span class="heading-heart" aria-hidden="true">♡</span></h2>
+              <h2>My tasks <span class="heading-heart" aria-hidden="true"><svg class="pixel-icon"><use href="pixel-art-icons.svg#sparkle"></use></svg></span></h2>
             </div>
             <div class="date-pill" id="today-date"></div>
           </div>
@@ -182,7 +188,7 @@
           <p class="sr-only" id="task-reorder-instructions">Drag the handle to reorder tasks, or open its menu and use Move up or Move down.</p>
           <ul class="task-list" id="task-list" aria-live="polite"></ul>
           <div class="empty-state" id="empty-state">
-            <span class="empty-flower" aria-hidden="true">✿</span>
+            <span class="empty-flower" aria-hidden="true"><svg class="pixel-icon"><use href="pixel-art-icons.svg#flower"></use></svg></span>
             <p class="empty-title">A fresh page, just for you.</p>
             <p>Add a task above, then choose “Break it down” to split it into smaller steps.</p>
           </div>
@@ -243,7 +249,16 @@
                 <p class="eyebrow">YOUR MOMENTUM</p>
                 <h3>You’re showing up.</h3>
               </div>
-              <span class="progress-icon" aria-hidden="true">♡</span>
+              <span class="progress-icon" aria-hidden="true"><svg class="pixel-icon"><use href="pixel-art-icons.svg#trophy"></use></svg></span>
+            </div>
+            <div class="level-hud" aria-label="Garden level and experience">
+              <div class="level-hud-heading">
+                <span class="level-badge"><span>LEVEL</span><strong id="player-level">1</strong></span>
+                <span class="level-xp-label" id="player-xp-label">0 / 100 XP</span>
+              </div>
+              <div class="xp-progress-track" id="player-xp-progress" role="progressbar" aria-label="Experience toward next garden level" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+                <span id="player-xp-fill"></span>
+              </div>
             </div>
             <div class="progress-track" role="progressbar" aria-label="Tasks completed" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="progress-bar">
               <span id="progress-fill"></span>
@@ -252,13 +267,13 @@
           </div>
 
           <div class="note-card">
-            <span class="note-sparkle" aria-hidden="true">✦</span>
+            <span class="note-sparkle" aria-hidden="true"><svg class="pixel-icon"><use href="pixel-art-icons.svg#sparkle"></use></svg></span>
             <p class="eyebrow">A NOTE FROM YOUR FUTURE SELF</p>
             <p class="note-quote">“You don’t have to do it all. Just the next thing.”</p>
-            <span class="note-signoff">you’ve got this <span aria-hidden="true">♡</span></span>
+            <span class="note-signoff">you’ve got this <span aria-hidden="true"><svg class="pixel-icon"><use href="pixel-art-icons.svg#flower"></use></svg></span></span>
           </div>
 
-          <p class="privacy-note"><span aria-hidden="true">⌂</span> Your private garden syncs to your account. Reminders work while this page is open.</p>
+          <p class="privacy-note"><span aria-hidden="true"><svg class="pixel-icon"><use href="pixel-art-icons.svg#home"></use></svg></span> Your private garden syncs to your account. Reminders work while this page is open.</p>
         </aside>
       </section>
 
@@ -270,6 +285,12 @@
           <ol class="today-task-list" id="today-priority-list"></ol>
           <p class="today-empty-note" id="today-priority-empty">Nothing urgent to decide. Add a task whenever you’re ready.</p>
         </section>
+        <section class="today-reminders-panel" data-app-view="today" aria-labelledby="today-reminders-title">
+          <p class="eyebrow">A GENTLE NUDGE</p>
+          <h2 id="today-reminders-title">Goal reminders</h2>
+          <p class="today-empty-note" id="today-reminders-empty">No reminders waiting. You can add one whenever it helps.</p>
+          <div class="growth-reminder-list" id="today-reminder-list"></div>
+        </section>
         <section class="today-summary-card" aria-labelledby="today-deadlines-title">
           <p class="eyebrow">COMING UP</p>
           <h2 id="today-deadlines-title">Upcoming deadlines</h2>
@@ -278,11 +299,21 @@
         </section>
       </section>
 
+      <section class="tour-launcher" id="quick-start-guide" data-app-view="today" aria-labelledby="tour-launcher-title">
+        <span class="tour-launcher-icon" aria-hidden="true"><svg class="pixel-icon"><use href="pixel-art-icons.svg#frog"></use></svg></span>
+        <div class="tour-launcher-copy">
+          <p class="eyebrow">MOSS IS READY TO SHOW YOU AROUND</p>
+          <h2 id="tour-launcher-title">Take a guided garden tour</h2>
+          <p>Visit each part of BloomList together. You can skip the tour or go back at any time.</p>
+        </div>
+        <button class="tour-launcher-button" id="guided-tour-start" type="button">Explore with Moss</button>
+      </section>
+
       <section class="forest-section" id="my-little-forest" data-app-view="my-forest" aria-labelledby="forest-title">
         <header class="forest-section-heading">
           <div>
             <p class="eyebrow">MY LITTLE FOREST</p>
-            <h2 id="forest-title">Grow as you go <span aria-hidden="true">✦</span></h2>
+            <h2 id="forest-title">Grow as you go <span aria-hidden="true"><svg class="pixel-icon"><use href="pixel-art-icons.svg#sparkle"></use></svg></span></h2>
             <p class="forest-intro">Every completed task helps something grow. No streaks, no rush.</p>
           </div>
           <div class="forest-section-tools">
@@ -330,7 +361,7 @@
             <h2 id="forest-shop-title">Background garden</h2>
             <p class="forest-intro">Collect a fruit from each grown tree, then spend them on a view you love.</p>
           </div>
-          <span class="forest-shop-balance"><span class="fruit-counter-icon" aria-hidden="true"></span><span id="forest-shop-fruit-balance">0</span> fruits</span>
+          <span class="forest-shop-balance"><span class="fruit-counter-icon" aria-hidden="true"><svg class="pixel-icon"><use href="pixel-art-icons.svg#berry"></use></svg></span><span id="forest-shop-fruit-balance">0</span> fruits</span>
         </div>
         <div class="forest-shop-tabs" role="group" aria-label="Fruit shop categories">
           <button type="button" class="forest-shop-tab is-active" data-shop-category="backgrounds" aria-pressed="true">Backgrounds</button>
@@ -345,7 +376,7 @@
         <div class="brain-heading">
           <div>
             <p class="eyebrow">A PLACE TO PUT IT DOWN</p>
-            <h2 id="brain-title">Brain dump <span aria-hidden="true">✦</span></h2>
+            <h2 id="brain-title">Brain dump <span aria-hidden="true"><svg class="pixel-icon"><use href="pixel-art-icons.svg#sparkle"></use></svg></span></h2>
             <p class="brain-intro">Catch the thought now. Figure out what to do with it later.</p>
           </div>
         </div>
@@ -356,7 +387,7 @@
         </form>
         <ul class="brain-list" id="brain-list" aria-live="polite"></ul>
         <div class="brain-empty" id="brain-empty">
-          <span aria-hidden="true">☁</span>
+          <span aria-hidden="true"><svg class="pixel-icon"><use href="pixel-art-icons.svg#cloud"></use></svg></span>
           <p>Nothing to hold in your head right now.</p>
         </div>
       </section>
@@ -465,7 +496,7 @@
                 <p class="eyebrow">A LITTLE CLOSET FOR MOSS</p>
                 <h2 id="moss-wardrobe-title">Wardrobe</h2>
               </div>
-              <span class="moss-wardrobe-balance"><span class="fruit-counter-icon" aria-hidden="true"></span><span id="moss-fruit-balance">0</span> fruits</span>
+              <span class="moss-wardrobe-balance"><span class="fruit-counter-icon" aria-hidden="true"><svg class="pixel-icon"><use href="pixel-art-icons.svg#berry"></use></svg></span><span id="moss-fruit-balance">0</span> fruits</span>
             </div>
             <div class="moss-wardrobe-tabs" role="group" aria-label="Wardrobe categories">
               <button type="button" class="moss-wardrobe-tab is-active" data-wardrobe-category="hats" aria-pressed="true">Hats</button>
@@ -536,13 +567,227 @@
         </label>
       </section>
 
-      <footer class="page-footer">Made for progress, not perfection <span aria-hidden="true">♡</span></footer>
+      <section class="daily-calendar-view" data-app-view="daily-login-calendar" aria-labelledby="daily-calendar-title">
+        <header class="view-heading">
+          <p class="eyebrow">YOUR GARDEN VISIT JOURNAL</p>
+          <h1 id="daily-calendar-title">Daily Login Calendar</h1>
+          <p>A soft little record of the days you stop by. Quiet days are neutral, and you can begin again whenever you like.</p>
+        </header>
+
+        <p class="daily-login-status" id="daily-login-status" role="status" aria-live="polite"></p>
+        <button class="daily-calendar-retry" id="daily-login-retry" type="button" hidden>Retry saving today’s visit</button>
+        <button class="daily-calendar-retry" id="daily-calendar-retry" type="button" hidden>Retry loading your calendar</button>
+
+        <section class="daily-calendar-stats" aria-label="Your login garden statistics">
+          <article class="daily-calendar-stat"><span>Total visit days</span><strong id="daily-total-days">0</strong><small>Every visit counts</small></article>
+          <article class="daily-calendar-stat"><span>Current streak</span><strong id="daily-current-streak">0</strong><small>Consecutive calendar days</small></article>
+          <article class="daily-calendar-stat"><span>Longest streak</span><strong id="daily-longest-streak">0</strong><small>Your personal best</small></article>
+        </section>
+
+        <section class="daily-calendar-card" id="daily-calendar-card" aria-labelledby="daily-calendar-period">
+          <div class="daily-calendar-toolbar">
+            <button class="daily-calendar-nav" id="daily-calendar-previous" type="button" aria-label="Previous month">‹</button>
+            <div class="daily-calendar-period-copy">
+              <p class="eyebrow">A GARDEN OF LITTLE VISITS</p>
+              <h2 id="daily-calendar-period" aria-live="polite"></h2>
+            </div>
+            <button class="daily-calendar-nav" id="daily-calendar-next" type="button" aria-label="Next month">›</button>
+            <div class="daily-calendar-view-toggle" role="group" aria-label="Calendar display">
+              <button type="button" class="is-active" id="daily-calendar-month-toggle" aria-pressed="true">Month</button>
+              <button type="button" id="daily-calendar-year-toggle" aria-pressed="false">Year</button>
+            </div>
+          </div>
+
+          <div id="daily-calendar-month-view">
+            <div class="daily-calendar-weekdays" aria-hidden="true">
+              <span>Sun</span><span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span>
+            </div>
+            <div class="daily-calendar-grid" id="daily-calendar-grid" role="group" aria-label="Monthly login calendar"></div>
+          </div>
+          <div class="daily-calendar-year-view" id="daily-calendar-year-view" hidden>
+            <div class="daily-calendar-year-grid" id="daily-calendar-year-grid"></div>
+          </div>
+
+          <div class="daily-calendar-day-note" id="daily-calendar-day-note" role="status" aria-live="polite">
+            Choose a past day to see whether you visited your garden.
+          </div>
+        </section>
+
+        <section class="daily-month-progress" aria-labelledby="daily-month-progress-title">
+          <div class="daily-month-progress-copy">
+            <p class="eyebrow">THIS MONTH, GENTLY</p>
+            <h2 id="daily-month-progress-title">A little garden growth</h2>
+            <p id="daily-month-progress-caption">0 of 0 days so far</p>
+          </div>
+          <span class="daily-month-plant" id="daily-month-plant" aria-hidden="true"><svg class="pixel-icon"><use href="pixel-art-icons.svg#flower"></use></svg></span>
+          <div class="daily-month-progress-track" id="daily-month-progress" role="progressbar" aria-label="Login days this month" aria-valuemin="0" aria-valuemax="0" aria-valuenow="0">
+            <span id="daily-month-progress-fill"></span>
+          </div>
+          <strong class="daily-month-percent" id="daily-month-percent">0%</strong>
+          <p class="daily-month-gentle-note" id="daily-month-gentle-note">Your visits and quiet days both belong to your story.</p>
+        </section>
+
+        <section class="daily-milestones" aria-labelledby="daily-milestones-title">
+          <div class="daily-calendar-section-heading">
+            <div>
+              <p class="eyebrow">KEEPSAKES FROM YOUR JOURNEY</p>
+              <h2 id="daily-milestones-title">Login milestones</h2>
+            </div>
+            <p>Once earned, a keepsake stays yours.</p>
+          </div>
+          <div class="daily-milestone-grid" id="daily-milestone-grid"></div>
+        </section>
+
+        <section class="growth-journal-panel" aria-labelledby="growth-journal-title">
+          <header class="growth-section-heading">
+            <div>
+              <p class="eyebrow">A PAGE FOR THIS DAY</p>
+              <h2 id="growth-journal-title">Daily activity journal</h2>
+              <p id="growth-journal-date" class="growth-muted"></p>
+            </div>
+            <span class="growth-pixel-mark" aria-hidden="true"><svg class="pixel-icon"><use href="pixel-art-icons.svg#flower"></use></svg></span>
+          </header>
+          <div class="growth-summary-grid" id="growth-daily-summary" aria-label="Daily activity summary"></div>
+          <p class="growth-status" id="growth-journal-status" role="status" aria-live="polite"></p>
+          <div class="growth-journal-columns">
+            <section class="growth-activity-card" aria-labelledby="growth-activity-title">
+              <h3 id="growth-activity-title">Little wins and activities</h3>
+              <p class="growth-empty" id="growth-activity-empty">This day is open for anything you want to remember.</p>
+              <ol class="growth-activity-list" id="growth-activity-list"></ol>
+              <form class="growth-inline-form" id="growth-manual-activity-form">
+                <label for="growth-manual-activity">Add an activity</label>
+                <div class="growth-form-row">
+                  <input id="growth-manual-activity" name="title" maxlength="160" required placeholder="A small thing you did…">
+                  <button class="growth-button" type="submit">Add</button>
+                </div>
+              </form>
+            </section>
+            <form class="growth-reflection-card" id="growth-journal-form">
+              <h3>A gentle reflection</h3>
+              <label for="growth-reflection">What would you like to remember?</label>
+              <textarea id="growth-reflection" name="reflection" maxlength="10000" rows="3"></textarea>
+              <label for="growth-learned">Something I learned</label>
+              <textarea id="growth-learned" name="learned" maxlength="5000" rows="2"></textarea>
+              <label for="growth-went-well">What went well</label>
+              <textarea id="growth-went-well" name="went_well" maxlength="5000" rows="2"></textarea>
+              <label for="growth-improve">What I might try next time</label>
+              <textarea id="growth-improve" name="improve" maxlength="5000" rows="2"></textarea>
+              <button class="growth-button" type="submit">Save this page</button>
+            </form>
+          </div>
+          <section class="growth-calendar-reminders" aria-labelledby="growth-calendar-reminders-title">
+            <h3 id="growth-calendar-reminders-title">Reminders for this day</h3>
+            <p class="growth-empty" id="growth-calendar-reminders-empty">No reminders scheduled for this date.</p>
+            <div class="growth-reminder-list" id="growth-calendar-reminder-list"></div>
+          </section>
+        </section>
+      </section>
+
+      <section class="yearly-goals-view" data-app-view="yearly-goals" aria-labelledby="yearly-goals-title">
+        <header class="view-heading">
+          <p class="eyebrow">YOUR QUEST BOARD</p>
+          <h1 id="yearly-goals-title">My Yearly Goals</h1>
+          <p>Turn the things you care about into gentle, manageable steps. You can edit, pause, or begin again whenever you need.</p>
+        </header>
+        <p class="growth-status" id="yearly-goals-status" role="status" aria-live="polite"></p>
+        <section class="yearly-goals-toolbar" aria-label="Goal year and filters">
+          <label for="yearly-goals-year">Review year</label>
+          <button class="growth-button growth-button-soft" id="yearly-goals-previous" type="button" aria-label="Previous goal year">‹</button>
+          <input id="yearly-goals-year" type="number" min="1900" max="9999" step="1" inputmode="numeric">
+          <button class="growth-button growth-button-soft" id="yearly-goals-next" type="button" aria-label="Next goal year">›</button>
+          <label for="yearly-goals-filter">Show</label>
+          <select id="yearly-goals-filter">
+            <option value="active">Active quests</option>
+            <option value="completed">Completed</option>
+            <option value="archived">Archived</option>
+            <option value="all">All goals</option>
+          </select>
+        </section>
+        <div class="yearly-goals-layout">
+          <section class="quest-board">
+            <div class="growth-section-heading">
+              <div><p class="eyebrow">SMALL STEPS COUNT</p><h2 id="yearly-goals-list-title">Quests for this year</h2></div>
+              <span class="growth-pixel-mark" aria-hidden="true"><svg class="pixel-icon"><use href="pixel-art-icons.svg#trophy"></use></svg></span>
+            </div>
+            <p class="growth-empty" id="yearly-goals-empty">No goals here yet. Pick one thing that matters to you.</p>
+            <div class="yearly-goal-list" id="yearly-goal-list"></div>
+          </section>
+          <form class="yearly-goal-form" id="yearly-goal-form">
+            <h2 id="yearly-goal-form-title">Plant a new goal</h2>
+            <label for="yearly-goal-name">Goal</label>
+            <input id="yearly-goal-name" name="title" maxlength="160" required>
+            <label for="yearly-goal-description">Description</label>
+            <textarea id="yearly-goal-description" name="description" maxlength="5000" rows="3"></textarea>
+            <div class="growth-form-row">
+              <div><label for="yearly-goal-category">Category</label><select id="yearly-goal-category" name="category"><option value="academic">Academic</option><option value="career">Career</option><option value="personal">Personal</option><option value="skills">Skills</option><option value="health">Health</option><option value="other">Other</option></select></div>
+              <div><label for="yearly-goal-priority">Priority</label><select id="yearly-goal-priority" name="priority"><option value="low">Low</option><option value="normal" selected>Steady</option><option value="high">Important</option></select></div>
+            </div>
+            <div class="growth-form-row">
+              <div><label for="yearly-goal-target-date">Target date</label><input id="yearly-goal-target-date" name="target_date" type="date"></div>
+              <div><label for="yearly-goal-progress">Progress <span id="yearly-goal-progress-value">0%</span></label><input id="yearly-goal-progress" name="progress" type="range" min="0" max="100" step="5" value="0"></div>
+            </div>
+            <button class="growth-button" id="yearly-goal-submit" type="submit">Save goal</button>
+            <button class="growth-button growth-button-soft" id="yearly-goal-cancel-edit" type="button" hidden>Cancel editing</button>
+          </form>
+        </div>
+        <section class="quest-board" aria-labelledby="yearly-goals-reminders-title">
+          <div class="growth-section-heading">
+            <div><p class="eyebrow">GENTLE NUDGES</p><h2 id="yearly-goals-reminders-title">Goal reminders</h2></div>
+            <span class="growth-pixel-mark" aria-hidden="true"><svg class="pixel-icon"><use href="pixel-art-icons.svg#sparkle"></use></svg></span>
+          </div>
+          <p class="growth-empty" id="yearly-goals-reminders-empty">No reminders waiting. You can set one from any goal.</p>
+          <div class="growth-reminder-list" id="yearly-goals-reminders-list"></div>
+        </section>
+        <section class="goal-detail-panel" id="goal-detail-panel" hidden aria-labelledby="goal-detail-title">
+          <header class="growth-section-heading">
+            <div><p class="eyebrow">YOUR NEXT LITTLE STEPS</p><h2 id="goal-detail-title">Goal details</h2></div>
+            <button class="growth-button growth-button-soft" id="goal-detail-close" type="button">Close</button>
+          </header>
+          <p id="goal-detail-description" class="growth-muted"></p>
+          <div class="goal-progress-track" role="progressbar" id="goal-detail-progress" aria-label="Goal progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span id="goal-detail-progress-fill"></span></div>
+          <div class="goal-detail-columns">
+            <section class="goal-milestones-panel">
+              <h3>Milestones</h3>
+              <form id="goal-milestone-form" class="growth-inline-form">
+                <label for="goal-milestone-title">A small next step</label>
+                <div class="growth-form-row"><input id="goal-milestone-title" maxlength="160" required><input id="goal-milestone-date" type="date" aria-label="Milestone target date"><button class="growth-button" type="submit">Add</button></div>
+              </form>
+              <p class="growth-empty" id="goal-milestone-empty">Break this goal into any-sized steps.</p>
+              <ol class="goal-milestone-list" id="goal-milestone-list"></ol>
+            </section>
+            <section class="goal-history-panel">
+              <h3>Progress history</h3>
+              <ol class="goal-progress-history" id="goal-progress-history"></ol>
+              <h3>Set a reminder</h3>
+              <form id="goal-reminder-form" class="growth-inline-form">
+                <label for="goal-reminder-title">Reminder note</label>
+                <input id="goal-reminder-title" maxlength="160" required placeholder="A gentle nudge for this goal">
+                <div class="growth-form-row">
+                  <select id="goal-reminder-kind" aria-label="Reminder kind"><option value="goal">Goal check-in</option><option value="milestone">Milestone</option><option value="deadline">Deadline</option><option value="custom">Custom</option></select>
+                  <input id="goal-reminder-at" type="datetime-local" required aria-label="Reminder date and time">
+                </div>
+                <div class="growth-form-row">
+                  <select id="goal-reminder-repeat" aria-label="Repeat reminder"><option value="none">One time</option><option value="daily">Daily</option><option value="weekly">Weekly</option><option value="custom">Every set number of days</option></select>
+                  <input id="goal-reminder-interval" type="number" min="1" max="365" value="2" hidden aria-label="Repeat interval in days">
+                </div>
+                <select id="goal-reminder-milestone" aria-label="Related milestone"><option value="">No specific milestone</option></select>
+                <button class="growth-button" type="submit">Save reminder</button>
+              </form>
+              <h3>Upcoming and waiting</h3>
+              <p class="growth-empty" id="goal-reminders-empty">No goal reminders yet.</p>
+              <div class="growth-reminder-list" id="goal-reminder-list"></div>
+            </section>
+          </div>
+        </section>
+      </section>
+
+      <footer class="page-footer">Made for progress, not perfection <span aria-hidden="true"><svg class="pixel-icon"><use href="pixel-art-icons.svg#flower"></use></svg></span></footer>
       </main>
     </div>
     <dialog class="achievement-celebration" id="achievement-celebration" aria-labelledby="achievement-celebration-title">
       <button class="achievement-celebration-close" id="achievement-celebration-close" type="button" aria-label="Close celebration">×</button>
-      <div class="celebration-petals" aria-hidden="true"><span>✿</span><span>✦</span><span>✿</span><span>✧</span></div>
-      <div class="celebration-badge" id="achievement-celebration-badge" aria-hidden="true">✦</div>
+      <div class="celebration-petals" aria-hidden="true"><span><svg class="pixel-icon"><use href="pixel-art-icons.svg#flower"></use></svg></span><span><svg class="pixel-icon"><use href="pixel-art-icons.svg#sparkle"></use></svg></span><span><svg class="pixel-icon"><use href="pixel-art-icons.svg#flower"></use></svg></span><span><svg class="pixel-icon"><use href="pixel-art-icons.svg#sparkle"></use></svg></span></div>
+      <div class="celebration-badge" id="achievement-celebration-badge" aria-hidden="true"><svg class="pixel-icon"><use href="pixel-art-icons.svg#trophy"></use></svg></div>
       <p class="eyebrow">A LITTLE MOMENT TO CELEBRATE</p>
       <h2 id="achievement-celebration-title">You grew a new milestone!</h2>
       <p id="achievement-celebration-description"></p>
@@ -598,7 +843,7 @@
       <h2 id="profile-title">My profile</h2>
       <div class="profile-avatar-row">
         <img id="profile-avatar" alt="" hidden>
-        <span class="profile-avatar-fallback" id="profile-avatar-fallback" aria-hidden="true">✿</span>
+        <span class="profile-avatar-fallback" id="profile-avatar-fallback" aria-hidden="true"><svg class="pixel-icon"><use href="pixel-art-icons.svg#frog"></use></svg></span>
         <label class="profile-upload-label" for="profile-avatar-file">Change picture</label>
         <input id="profile-avatar-file" type="file" accept="image/png,image/jpeg,image/webp">
         <p id="profile-avatar-status" class="profile-status" role="status" aria-live="polite"></p>
@@ -641,8 +886,31 @@
       <p>Moss is happy you’re here. Add a task, then mark it complete to help your tree grow. Every five completed tasks brings a new tree to your forest.</p>
       <p>Your garden starts with a little forest, a pink background, and two free Moss outfits. There’s no rush—your progress will be here when you return.</p>
       <button class="auth-submit" id="onboarding-done" type="button">Let’s grow</button>
+      <button class="onboarding-tour-button" id="onboarding-tour-start" type="button">Take a guided tour with Moss</button>
       <p class="profile-status" id="onboarding-status" role="status" aria-live="polite"></p>
     </dialog>
+    </div>
+    <div class="guided-tour-layer" id="guided-tour" hidden>
+      <div class="guided-tour-spotlight" id="guided-tour-spotlight" aria-hidden="true"></div>
+      <div class="guided-tour-moss" id="guided-tour-moss" aria-hidden="true"></div>
+      <section class="guided-tour-panel" id="guided-tour-panel" role="dialog" aria-modal="true" aria-labelledby="guided-tour-title" aria-describedby="guided-tour-message" tabindex="-1">
+        <div class="guided-tour-heading">
+          <span class="guided-tour-label">MOSS'S GARDEN TOUR</span>
+          <span class="guided-tour-step" id="guided-tour-step">1 / 11</span>
+          <button class="guided-tour-close" id="guided-tour-close" type="button" aria-label="Skip guided tour">×</button>
+        </div>
+        <p class="guided-tour-destination" id="guided-tour-destination" aria-live="polite"></p>
+        <h2 id="guided-tour-title">Let's explore your garden</h2>
+        <p class="guided-tour-message" id="guided-tour-message" aria-live="polite"></p>
+        <div class="guided-tour-progress" role="progressbar" id="guided-tour-progress" aria-label="Tour progress" aria-valuemin="1" aria-valuemax="11" aria-valuenow="1">
+          <span id="guided-tour-progress-fill"></span>
+        </div>
+        <div class="guided-tour-controls">
+          <button class="guided-tour-back" id="guided-tour-back" type="button">Back</button>
+          <button class="guided-tour-next" id="guided-tour-next" type="button">Next</button>
+        </div>
+        <button class="guided-tour-skip" id="guided-tour-skip" type="button">Skip tour</button>
+      </section>
     </div>
     <dialog class="legacy-import-dialog" id="legacy-import-dialog" aria-labelledby="legacy-import-title">
       <p class="eyebrow">YOUR SAVED BLOOMLIST DATA</p>
@@ -657,7 +925,7 @@
     <main class="auth-shell" id="auth-shell">
       <section class="auth-card" aria-labelledby="auth-brand-title">
         <a class="auth-brand" href="#" aria-label="BloomList home">
-          <span class="brand-mark" aria-hidden="true">✳</span>
+          <span class="brand-mark" aria-hidden="true"><svg class="pixel-icon"><use href="pixel-art-icons.svg#flower"></use></svg></span>
           <span id="auth-brand-title">BloomList</span>
         </a>
         <form class="auth-form" id="login-form" novalidate>

@@ -7,6 +7,7 @@
     "bloomlist.focus.v1",
     "bloomlist.achievements.v1",
     "bloomlist.companion.v1",
+    "bloomlist.growth-outbox.v1",
   ];
   const app = document.querySelector("#bloomlist-app");
   const authShell = document.querySelector("#auth-shell");
@@ -345,11 +346,44 @@
     });
   }
 
+  function getLocalLoginDate() {
+    const now = new Date();
+    const year = now.getFullYear();
+    const month = String(now.getMonth() + 1).padStart(2, "0");
+    const day = String(now.getDate()).padStart(2, "0");
+    return `${year}-${month}-${day}`;
+  }
+
+  async function recordDailyLogin(userId) {
+    const status = document.querySelector("#daily-login-status");
+    const retryButton = document.querySelector("#daily-login-retry");
+    try {
+      if (!userId || !supabaseClient) throw new Error("A signed-in BloomList account is required.");
+      const { error } = await supabaseClient.rpc("record_daily_login", {
+        p_login_date: getLocalLoginDate(),
+      });
+      if (error) throw error;
+      if (status) status.textContent = "Today’s visit is in your calendar. Come back whenever it feels right.";
+      if (retryButton) retryButton.hidden = true;
+      window.BloomListDailyLoginJustRecorded = true;
+      document.dispatchEvent(new Event("bloomlist:daily-login-recorded"));
+      return true;
+    } catch (error) {
+      console.error("Could not save today’s BloomList login.", error);
+      if (status) {
+        status.textContent = "Today’s visit couldn’t be saved yet. Check your connection or database setup, then try again.";
+      }
+      if (retryButton) retryButton.hidden = false;
+      return false;
+    }
+  }
+
   function exposeAccountApi() {
     window.BloomListAuth = Object.freeze({
       client: supabaseClient,
       getUser: () => activeUser,
       getProfile: () => activeProfile,
+      recordDailyLogin: () => recordDailyLogin(activeUser?.id),
       setProfile: (profile) => { activeProfile = profile; },
       shouldReduceMotion: () => activeProfile?.preferences?.reduceMotion === true ||
         window.matchMedia("(prefers-reduced-motion: reduce)").matches,
@@ -393,12 +427,15 @@
 
     await loadFeatureScript("forest.js?v=4");
     await loadFeatureScript("garden.js?v=2");
-    await loadFeatureScript("companion.js?v=2");
-    await loadFeatureScript("navigation.js?v=2");
-    await loadFeatureScript("achievements.js?v=2");
+    await loadFeatureScript("companion.js?v=4");
+    await loadFeatureScript("navigation.js?v=4");
+    await loadFeatureScript("achievements.js?v=3");
+    await loadFeatureScript("growth-journal.js?v=3");
     await loadFeatureScript("focus.js?v=2");
-    await loadFeatureScript("app.js?v=3");
+    await loadFeatureScript("app.js?v=5");
     await loadFeatureScript("profile.js?v=3");
+    await loadFeatureScript("guided-tour.js?v=3");
+    await loadFeatureScript("daily-calendar.js?v=4");
 
     appStarted = true;
     app.hidden = false;
@@ -469,6 +506,7 @@
     try {
       const { data, error } = await supabaseClient.auth.signInWithPassword({ email, password });
       if (error) throw error;
+      void recordDailyLogin(data.user.id);
       await openAccount(data.user);
     } catch (error) {
       setMessage("login-message", authErrorMessage(error));
@@ -513,6 +551,7 @@
       });
       if (error) throw error;
       if (data.session && data.user) {
+        void recordDailyLogin(data.user.id);
         await openAccount(data.user);
       } else {
         setMessage("register-message", "Account request received. Check your email to verify your address, then log in.", "success");

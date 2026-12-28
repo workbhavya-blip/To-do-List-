@@ -234,7 +234,7 @@ function renderWardrobe() {
     card.className = `moss-item-card${isOwned ? " is-owned" : " is-locked"}${isEquipped ? " is-equipped" : ""}`;
     const preview = document.createElement("div");
     preview.className = `moss-item-preview item-preview-${item.category}`;
-    preview.textContent = item.symbol;
+    preview.append(window.BloomIcons.create(window.BloomIcons.forSymbol(item.symbol), "pixel-icon wardrobe-pixel-icon"));
     preview.setAttribute("aria-hidden", "true");
     const title = document.createElement("h3");
     title.textContent = item.name;
@@ -332,7 +332,7 @@ function renderCompanionAchievements() {
     const symbol = document.createElement("span");
     symbol.className = "companion-achievement-symbol";
     symbol.setAttribute("aria-hidden", "true");
-    symbol.textContent = achievement.symbol;
+    symbol.append(window.BloomIcons.create(window.BloomIcons.forSymbol(achievement.symbol)));
     const copy = document.createElement("div");
     copy.className = "companion-achievement-copy";
     const title = document.createElement("strong");
@@ -549,6 +549,13 @@ document.querySelectorAll("[data-wardrobe-category]").forEach((button) => {
 });
 
 document.addEventListener("notify:task-completed", handleTaskCompleted);
+function celebrateGoalMilestone(event) {
+  const title = event.detail?.title || event.detail?.goalTitle || "A little milestone";
+  setCompanionMessage(`${title} is a lovely step forward. I’m proud of you!`, "celebrating", true);
+}
+
+document.addEventListener("notify:goal-milestone-completed", celebrateGoalMilestone);
+document.addEventListener("notify:goal-completed", celebrateGoalMilestone);
 document.addEventListener("notify:tasks-ready", seedCompletedTasks);
 document.addEventListener("notify:forest-ready", handleForestReady);
 document.addEventListener("notify:forest-milestone", handleForestMilestone);

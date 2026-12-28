@@ -8,6 +8,8 @@ const APP_PAGES = new Set([
   "fruit-shop",
   "my-companion",
   "achievements",
+  "daily-login-calendar",
+  "yearly-goals",
 ]);
 
 function showAppPage() {

@@ -1,6 +1,10 @@
 # BloomList — Grow as You Go
 
-BloomList is an ADHD-friendly productivity garden with tasks, a brain dump, focus sessions, a virtual forest, Moss customisation, and personal achievements. Each account keeps its own progress, and every five completed tasks help grow a tree.
+BloomList is an ADHD-friendly productivity garden with tasks, a brain dump, focus sessions, a virtual forest, Moss customisation, personal achievements, a daily login calendar, a personal growth journal, and yearly goals. Each account keeps its own progress, and every five completed tasks help grow a tree.
+
+The Today page offers an interactive Moss-led guided tour of all nine tabs, with a final stop for account preferences. New users can start the tour from onboarding after their completion is saved.
+
+The interface uses a cozy pixel-game theme with Press Start 2P, Silkscreen, and Nunito typography. Its reusable pixel icon sprite is `pixel-art-icons.svg`; login dates, activity history, journal entries, goals, milestones, and reminders are separate from existing task records.
 
 ## Account and database setup
 
@@ -15,7 +19,7 @@ BloomList uses Supabase Auth, PostgreSQL, row-level security (RLS), and private 
    npx supabase db push
    ```
 
-   The migration creates private profiles and per-account app-state rows, RLS policies, a new-user profile/starter-garden trigger, and a private avatar bucket. Tasks and related features retain their existing JSON state format, with one allow-listed row per feature and a `user_id` foreign key.
+   The migrations create private profiles and per-account app-state rows, RLS policies, a new-user profile/starter-garden trigger, a private avatar bucket, a per-user daily login/reward ledger, journal and immutable activity records, yearly goals and progress history, milestones, and reminders. Tasks retain their existing JSON state format; completion events are separately snapshotted so later task edits or deletion do not erase newly recorded activity.
 3. In `supabase-config.js`, replace the placeholder URL and key with the project URL and public anon/publishable key from **Project Settings → API**. Never put a service-role key in this file.
 4. Deploy the account-deletion function and configure its exact allowed site origin:
 
@@ -39,6 +43,10 @@ BloomList uses Supabase Auth, PostgreSQL, row-level security (RLS), and private 
 - The database policies derive access from `auth.uid()`. The state-save function also checks the signed-in user against the supplied account ID; changing a browser URL or request cannot grant access to another account.
 - Existing browser-only BloomList data is not copied automatically. On first sign-in, users can explicitly import it into that account or start fresh. The original browser data is left untouched.
 - Feature state is cached locally under account-specific keys and synced to that account. If a save cannot reach Supabase, BloomList keeps the local pending change and offers a retry.
+- The Daily Login Calendar stores one visit per local calendar day after an explicit successful sign-in (not on refresh or restored sessions). Its RLS-protected history and one-time milestone rewards remain in Supabase across sessions.
+- Daily task, subtask, focus, XP, fruit, and achievement activity is saved as per-user event history. Existing task/focus/forest state is used to seed records still present when the feature first loads; events from tasks deleted before this migration cannot be reconstructed if no historical snapshot exists.
+- Journal reflections and goals are stored in dedicated RLS-protected rows. Goal progress changes create a separate history record, and milestones/reminders remain attached to their owner's goal.
+- Goal reminders are in-app only and are checked while BloomList is open. The app does not claim to notify when closed; no push service or background scheduler is configured.
 - Account deletion requires the deployed Edge Function. It deletes the authenticated Supabase user; database rows cascade, and the function removes the private avatar first.
 
 The Supabase URL/key placeholders are intentional. Until you configure a real project, authentication remains unavailable and the app displays a setup message rather than pretending to sign users in.

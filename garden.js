@@ -98,7 +98,7 @@ function reactToTaskCompletion() {
   for (let index = 0; index < 3; index += 1) {
     const sparkle = document.createElement("span");
     sparkle.className = "garden-celebration-sparkle";
-    sparkle.textContent = "✦";
+    sparkle.append(window.BloomIcons.create("sparkle"));
     sparkle.style.setProperty("--particle-x", `${22 + index * 27}%`);
     sparkle.style.setProperty("--particle-delay", `${index * 110}ms`);
     gardenCelebrationParticles.append(sparkle);
@@ -107,6 +107,19 @@ function reactToTaskCompletion() {
     document.body.classList.remove("garden-celebrating");
     gardenCelebrationParticles.replaceChildren();
   }, 2000);
+}
+
+function animateFruitReward() {
+  const reduceMotion = window.BloomListAuth?.shouldReduceMotion?.() ??
+    window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  if (document.body.classList.contains("forest-motion-off") || reduceMotion) return;
+
+  const fruitIcon = document.querySelector("#forest-fruit-counter .pixel-icon");
+  if (!fruitIcon) return;
+  fruitIcon.classList.remove("is-bouncing");
+  void fruitIcon.getBoundingClientRect();
+  fruitIcon.classList.add("is-bouncing");
+  fruitIcon.addEventListener("animationend", () => fruitIcon.classList.remove("is-bouncing"), { once: true });
 }
 
 createFireflies();
@@ -120,3 +133,4 @@ document.addEventListener("visibilitychange", () => {
   if (!document.hidden) updateGardenConditions();
 });
 document.addEventListener("notify:task-completed", reactToTaskCompletion);
+document.addEventListener("notify:fruit-collected", animateFruitReward);

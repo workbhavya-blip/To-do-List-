@@ -239,18 +239,35 @@
     }
   });
 
-  document.querySelector("#onboarding-done").addEventListener("click", async () => {
-    const button = document.querySelector("#onboarding-done");
+  let startTourAfterOnboarding = false;
+  const onboardingDoneButton = document.querySelector("#onboarding-done");
+  const onboardingTourButton = document.querySelector("#onboarding-tour-start");
+  onboardingTourButton.addEventListener("click", () => {
+    startTourAfterOnboarding = true;
+    onboardingTourButton.disabled = true;
+    onboardingDoneButton.click();
+  });
+
+  onboardingDoneButton.addEventListener("click", async () => {
+    const button = onboardingDoneButton;
     const status = document.querySelector("#onboarding-status");
     button.disabled = true;
     try {
       const profile = await updateProfile({ onboarding_completed_at: new Date().toISOString() });
-      if (profile.onboarding_completed_at) document.querySelector("#onboarding-dialog").close();
+      if (profile.onboarding_completed_at) {
+        document.querySelector("#onboarding-dialog").close();
+        if (startTourAfterOnboarding) window.BloomListTour.start();
+        startTourAfterOnboarding = false;
+      } else {
+        startTourAfterOnboarding = false;
+      }
     } catch (error) {
       console.error("Could not save BloomList onboarding progress.", error);
       status.textContent = "We couldn’t save that just now. You can try again.";
+      startTourAfterOnboarding = false;
     } finally {
       button.disabled = false;
+      onboardingTourButton.disabled = false;
     }
   });
 

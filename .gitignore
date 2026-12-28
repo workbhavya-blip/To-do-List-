@@ -7,6 +7,10 @@ Project.env
 # Vercel CLI
 .vercel
 
+# Desktop Companion build/deps
+desktop-companion/node_modules
+desktop-companion/dist
+
 # OS files
 .DS_Store
 Thumbs.db

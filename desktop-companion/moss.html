@@ -1,0 +1,228 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <title>Moss Companion</title>
+    <style>
+      * { box-sizing: border-box; user-select: none; }
+      html, body {
+        margin: 0;
+        padding: 0;
+        width: 100%;
+        height: 100%;
+        overflow: hidden;
+        background: transparent;
+        font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+      }
+
+      .moss-stage {
+        position: relative;
+        width: 100%;
+        height: 100%;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: flex-end;
+        padding: 12px 12px 14px;
+      }
+
+      .moss-bubble {
+        position: relative;
+        max-width: 280px;
+        margin-bottom: 10px;
+        padding: 12px 14px;
+        border: 2px solid #d5c4a4;
+        border-radius: 14px 14px 4px 14px;
+        background: rgba(255, 250, 240, 0.97);
+        color: #4f463d;
+        box-shadow: 0 8px 22px rgba(64, 48, 36, 0.22);
+        animation: bubble-in 0.22s ease-out;
+      }
+      .moss-bubble[hidden] { display: none; }
+      .moss-bubble-eyebrow {
+        margin: 0 18px 4px 0;
+        font-size: 10px;
+        font-weight: 800;
+        letter-spacing: 0.8px;
+        text-transform: uppercase;
+        color: #8d6579;
+      }
+      .moss-bubble-text {
+        margin: 0 0 8px;
+        font-size: 12px;
+        line-height: 1.45;
+      }
+      .moss-bubble-actions {
+        display: flex;
+        gap: 6px;
+      }
+      .moss-bubble-btn {
+        border: 1px solid #8b6a4e;
+        border-radius: 6px;
+        padding: 4px 9px;
+        font-size: 11px;
+        font-weight: 700;
+        background: #8d7052;
+        color: #fffaf0;
+        cursor: pointer;
+      }
+      .moss-bubble-btn:hover { background: #775c45; }
+      .moss-bubble-close {
+        position: absolute;
+        top: 6px;
+        right: 8px;
+        border: 0;
+        background: transparent;
+        color: #9b8a7a;
+        font-size: 16px;
+        line-height: 1;
+        cursor: pointer;
+      }
+      .moss-bubble-close:hover { color: #5c4b3c; }
+
+      .moss-character {
+        position: relative;
+        display: grid;
+        width: 96px;
+        height: 108px;
+        justify-items: center;
+        align-content: center;
+        border: 2px solid rgba(207, 164, 181, 0.88);
+        border-radius: 45% 45% 38% 38%;
+        padding: 4px 6px 3px;
+        background: linear-gradient(155deg, rgba(255, 255, 255, 0.96), rgba(255, 244, 248, 0.94));
+        box-shadow: 0 10px 26px rgba(72, 46, 58, 0.24);
+        cursor: grab;
+      }
+      .moss-character:active { cursor: grabbing; }
+      .moss-character svg {
+        display: block;
+        width: 74px;
+        height: 82px;
+        overflow: visible;
+        animation: moss-breathe 3.6s ease-in-out infinite;
+      }
+      .moss-name {
+        margin-top: -4px;
+        color: #8d6579;
+        font-size: 10px;
+        font-weight: 800;
+        letter-spacing: 0.4px;
+      }
+
+      .companion-shadow { fill: rgba(91, 65, 81, 0.14); }
+      .companion-stem { fill: none; stroke: #668d6c; stroke-width: 2; stroke-linecap: round; }
+      .companion-sprout { fill: #85b58b; transform-box: fill-box; transform-origin: 50% 100%; animation: moss-leaf-sway 3s ease-in-out infinite alternate; }
+      .companion-sprout-right { fill: #9dc79e; animation-delay: 0.4s; }
+      .companion-body { fill: #a6cba3; stroke: #7da882; stroke-width: 1.2; transition: fill 0.25s, stroke 0.25s; }
+      .companion-cheek { fill: #e890a9; opacity: 0.58; }
+      .companion-eye { fill: #594350; transform-box: fill-box; transform-origin: center; animation: moss-blink 5.2s ease-in-out infinite; }
+      .companion-eye:last-of-type { animation-delay: 0.12s; }
+      .companion-mouth { fill: none; stroke: #684c59; stroke-width: 1.7; stroke-linecap: round; }
+      .mouth-happy, .mouth-curious { display: none; }
+
+      .moss-stage[data-look="rose"] .companion-body { fill: #f0b5c5; stroke: #d685a0; }
+      .moss-stage[data-look="rose"] .companion-sprout { fill: #c28e9c; }
+      .moss-stage[data-look="rose"] .companion-sprout-right { fill: #d7a2ae; }
+      .moss-stage[data-look="lavender"] .companion-body { fill: #c8b7dc; stroke: #a794c1; }
+      .moss-stage[data-look="lavender"] .companion-sprout { fill: #8da78f; }
+      .moss-stage[data-look="lavender"] .companion-sprout-right { fill: #a8c0a6; }
+
+      .moss-stage[data-mood="happy"] .mouth-calm,
+      .moss-stage[data-mood="celebrating"] .mouth-calm { display: none; }
+      .moss-stage[data-mood="happy"] .mouth-happy,
+      .moss-stage[data-mood="celebrating"] .mouth-happy { display: block; }
+      .moss-stage[data-mood="curious"] .mouth-calm { display: none; }
+      .moss-stage[data-mood="curious"] .mouth-curious { display: block; }
+      .moss-stage[data-mood="celebrating"] .companion-cheek { opacity: 0.95; }
+
+      .moss-character.is-jumping svg { animation: moss-jump 0.55s cubic-bezier(0.2, 0.8, 0.2, 1) 2; }
+      .moss-character.is-waving svg { animation: moss-wave 0.6s ease-in-out 2; }
+      .moss-character.is-dancing svg { animation: moss-dance 0.5s ease-in-out 4; }
+      .moss-character.is-jumping::after,
+      .moss-character.is-dancing::after {
+        position: absolute;
+        top: 4px;
+        right: 4px;
+        color: #d6a64f;
+        content: "✦";
+        font-size: 16px;
+        animation: sparkle-pop 0.8s ease-out infinite;
+      }
+
+      .moss-stage.animations-off svg,
+      .moss-stage.animations-off .companion-sprout,
+      .moss-stage.animations-off .companion-eye {
+        animation: none !important;
+      }
+
+      @keyframes bubble-in {
+        from { opacity: 0; transform: translateY(6px) scale(0.96); }
+        to { opacity: 1; transform: translateY(0) scale(1); }
+      }
+      @keyframes moss-breathe {
+        0%, 100% { transform: translateY(0) scale(1); }
+        50% { transform: translateY(-3px) scale(1.02, 0.98); }
+      }
+      @keyframes moss-leaf-sway {
+        0% { transform: rotate(-5deg); }
+        100% { transform: rotate(6deg); }
+      }
+      @keyframes moss-blink {
+        0%, 92%, 100% { transform: scaleY(1); }
+        96% { transform: scaleY(0.1); }
+      }
+      @keyframes moss-jump {
+        0%, 100% { transform: translateY(0); }
+        45% { transform: translateY(-14px) scale(1.04); }
+      }
+      @keyframes moss-wave {
+        0%, 100% { transform: rotate(0deg); }
+        25% { transform: rotate(-10deg); }
+        75% { transform: rotate(10deg); }
+      }
+      @keyframes moss-dance {
+        0%, 100% { transform: translateY(0) rotate(0deg); }
+        25% { transform: translateY(-6px) rotate(-8deg); }
+        50% { transform: translateY(0) rotate(0deg); }
+        75% { transform: translateY(-6px) rotate(8deg); }
+      }
+      @keyframes sparkle-pop {
+        0% { opacity: 0; transform: scale(0.6); }
+        50% { opacity: 1; transform: scale(1.15); }
+        100% { opacity: 0; transform: scale(0.8); }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="moss-stage" id="moss-stage" data-look="sage" data-mood="calm">
+      <div class="moss-bubble" id="moss-bubble" hidden>
+        <button class="moss-bubble-close" id="moss-bubble-close" type="button" aria-label="Close">×</button>
+        <p class="moss-bubble-eyebrow" id="moss-bubble-eyebrow">Moss</p>
+        <p class="moss-bubble-text" id="moss-bubble-text"></p>
+        <div class="moss-bubble-actions">
+          <button class="moss-bubble-btn" id="moss-open-bloomlist" type="button">Open BloomList</button>
+        </div>
+      </div>
+
+      <div class="moss-character" id="moss-character" title="Click to say hi • Double-click to open BloomList • Right-click for menu">
+        <svg viewBox="0 0 80 86" aria-hidden="true">
+          <ellipse class="companion-shadow" cx="40" cy="79" rx="22" ry="5"></ellipse>
+          <path class="companion-stem" d="M40 24Q40 14 40 10"></path>
+          <path class="companion-sprout" d="M40 13C33 8 28 11 31 18C34 21 38 19 40 13Z"></path>
+          <path class="companion-sprout companion-sprout-right" d="M40 13C46 6 53 9 49 17C46 21 42 19 40 13Z"></path>
+          <path class="companion-body" d="M19 52C19 33 27 23 40 23C53 23 61 33 61 52C61 68 53 75 40 75C27 75 19 68 19 52Z"></path>
+          <ellipse class="companion-cheek" cx="27" cy="52" rx="4.5" ry="2.8"></ellipse>
+          <ellipse class="companion-cheek" cx="53" cy="52" rx="4.5" ry="2.8"></ellipse>
+          <circle class="companion-eye" cx="32" cy="46" r="2.7"></circle>
+          <circle class="companion-eye" cx="48" cy="46" r="2.7"></circle>
+          <path class="companion-mouth mouth-calm" d="M36 53Q40 57 44 53"></path>
+          <path class="companion-mouth mouth-happy" d="M34 52Q40 59 46 52"></path>
+          <circle class="companion-mouth mouth-curious" cx="40" cy="54" r="2.2"></circle>
+        </svg>
+        <span class="moss-name" id="moss-name">Moss</span>
+      </div>
+    </div>
+    <script src="moss.js"></script>
+  </body>
+</html>

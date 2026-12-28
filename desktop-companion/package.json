@@ -1,0 +1,43 @@
+{
+  "name": "moss-desktop-companion",
+  "version": "1.0.0",
+  "description": "Standalone Moss desktop companion for BloomList with Supabase reminders and Windows notifications.",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "dist": "electron-builder --win"
+  },
+  "dependencies": {
+    "@supabase/supabase-js": "^2.49.1"
+  },
+  "devDependencies": {
+    "electron": "^35.0.0",
+    "electron-builder": "^25.1.8"
+  },
+  "build": {
+    "appId": "com.bloomlist.moss-companion",
+    "productName": "Moss Companion",
+    "directories": {
+      "output": "dist"
+    },
+    "files": [
+      "main.js",
+      "preload.js",
+      "moss.html",
+      "moss.js",
+      "settings.html",
+      "settings.js",
+      "package.json"
+    ],
+    "win": {
+      "target": [
+        "nsis",
+        "portable"
+      ]
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true
+    }
+  }
+}

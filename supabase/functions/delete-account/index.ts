@@ -16,6 +16,39 @@ function response(body: unknown, status: number, origin: string | null) {
   return new Response(JSON.stringify(body), { status, headers });
 }
 
+async function removeMotivationVaultObjects(
+  adminClient: ReturnType<typeof createClient>,
+  userId: string,
+): Promise<boolean> {
+  const bucket = adminClient.storage.from("motivation-vault");
+  const paths: string[] = [];
+  const pageSize = 1000;
+  for (let offset = 0; ; offset += pageSize) {
+    const { data, error } = await bucket.list(userId, {
+      limit: pageSize,
+      offset,
+      sortBy: { column: "name", order: "asc" },
+    });
+    if (error) {
+      console.error("Could not list private Motivation Vault objects for account deletion.", error);
+      return false;
+    }
+    for (const item of data || []) {
+      if (item.id !== null && !item.name.includes("/")) paths.push(`${userId}/${item.name}`);
+    }
+    if (!data || data.length < pageSize) break;
+  }
+
+  for (let index = 0; index < paths.length; index += 100) {
+    const { error } = await bucket.remove(paths.slice(index, index + 100));
+    if (error) {
+      console.error("Could not remove private Motivation Vault objects for account deletion.", error);
+      return false;
+    }
+  }
+  return true;
+}
+
 Deno.serve(async (request) => {
   const origin = request.headers.get("origin");
   if (origin && origin !== allowedOrigin) return response({ error: "Origin not allowed." }, 403, origin);
@@ -42,6 +75,11 @@ Deno.serve(async (request) => {
     .eq("id", userData.user.id)
     .maybeSingle();
   if (profileError) return response({ error: "Could not load account data for deletion." }, 500, origin);
+
+  const vaultRemoved = await removeMotivationVaultObjects(adminClient, userData.user.id);
+  if (!vaultRemoved) {
+    return response({ error: "Could not remove private Motivation Vault recordings. Account was not deleted." }, 500, origin);
+  }
 
   if (profile?.avatar_path) {
     const ownedAvatarPath = new RegExp(

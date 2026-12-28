@@ -12,14 +12,14 @@
     <link rel="stylesheet" href="forest.css?v=4">
     <link rel="stylesheet" href="garden.css">
     <link rel="stylesheet" href="companion.css?v=2">
-    <link rel="stylesheet" href="navigation.css?v=4">
+    <link rel="stylesheet" href="navigation.css?v=5">
     <link rel="stylesheet" href="focus.css?v=2">
     <link rel="stylesheet" href="achievements.css?v=2">
     <link rel="stylesheet" href="auth.css?v=2">
-    <link rel="stylesheet" href="pixel-theme.css?v=5">
+    <link rel="stylesheet" href="pixel-theme.css?v=8">
     <script src="pixel-icons.js" defer></script>
     <script src="supabase-config.js?v=1" defer></script>
-    <script src="auth-bootstrap.js?v=7" defer></script>
+    <script src="auth-bootstrap.js?v=9" defer></script>
   </head>
   <body>
     <div id="bloomlist-app" hidden>
@@ -72,8 +72,10 @@
           <a class="nav-link" href="#fruit-shop" data-page-link="fruit-shop"><svg class="pixel-icon" aria-hidden="true"><use href="pixel-art-icons.svg#berry"></use></svg><span>Fruit Shop</span></a>
           <a class="nav-link" href="#my-companion" data-page-link="my-companion"><svg class="pixel-icon" aria-hidden="true"><use href="pixel-art-icons.svg#frog"></use></svg><span>My Companion</span></a>
           <a class="nav-link" href="#achievements" data-page-link="achievements"><svg class="pixel-icon" aria-hidden="true"><use href="pixel-art-icons.svg#trophy"></use></svg><span>Achievements</span></a>
+          <a class="nav-link" href="#motivation-vault" data-page-link="motivation-vault"><svg class="pixel-icon" aria-hidden="true"><use href="pixel-art-icons.svg?v=3#heart"></use></svg><span>Motivation Vault</span></a>
           <a class="nav-link" href="#daily-login-calendar" data-page-link="daily-login-calendar"><svg class="pixel-icon" aria-hidden="true"><use href="pixel-art-icons.svg#calendar"></use></svg><span>Daily Login Calendar</span></a>
           <a class="nav-link" href="#yearly-goals" data-page-link="yearly-goals"><svg class="pixel-icon" aria-hidden="true"><use href="pixel-art-icons.svg#checklist"></use></svg><span>Yearly Goals</span></a>
+          <a class="nav-link" href="#monthly-growth-report" data-page-link="monthly-growth-report"><svg class="pixel-icon" aria-hidden="true"><use href="pixel-art-icons.svg?v=2#chart"></use></svg><span>Monthly Growth Report</span></a>
         </div>
       </nav>
       <main class="page-shell" id="app-content">
@@ -781,6 +783,206 @@
         </section>
       </section>
 
+      <section class="monthly-growth-view" data-app-view="monthly-growth-report" aria-labelledby="monthly-growth-title">
+        <header class="view-heading">
+          <p class="eyebrow">YOUR GARDEN, GROWING OVER TIME</p>
+          <h1 id="monthly-growth-title">Monthly Growth Report</h1>
+          <p>A gentle look at the things you did, the goals you nurtured, and the notes you left for yourself.</p>
+        </header>
+        <p class="monthly-growth-status" id="monthly-growth-status" role="status" aria-live="polite"></p>
+        <form class="monthly-growth-toolbar" id="monthly-growth-controls">
+          <label for="monthly-growth-year">Year</label>
+          <input id="monthly-growth-year" type="number" min="1900" max="9999" step="1" inputmode="numeric" required>
+          <label for="monthly-growth-month">Month</label>
+          <select id="monthly-growth-month">
+            <option value="1">January</option><option value="2">February</option>
+            <option value="3">March</option><option value="4">April</option>
+            <option value="5">May</option><option value="6">June</option>
+            <option value="7">July</option><option value="8">August</option>
+            <option value="9">September</option><option value="10">October</option>
+            <option value="11">November</option><option value="12">December</option>
+          </select>
+          <button class="growth-button" id="monthly-growth-refresh" type="submit">View report</button>
+        </form>
+
+        <section class="monthly-growth-overview" aria-labelledby="monthly-growth-overview-title">
+          <div class="growth-section-heading">
+            <div><p class="eyebrow">LITTLE STEPS ADD UP</p><h2 id="monthly-growth-overview-title">Month at a glance</h2></div>
+            <span class="growth-pixel-mark" aria-hidden="true"><svg class="pixel-icon"><use href="pixel-art-icons.svg#chart"></use></svg></span>
+          </div>
+          <p class="monthly-growth-period" id="monthly-growth-period"></p>
+          <div class="monthly-growth-stat-grid" id="monthly-growth-stats" aria-live="polite"></div>
+          <section class="monthly-growth-comparison" aria-labelledby="monthly-growth-comparison-title">
+            <h3 id="monthly-growth-comparison-title">Compared with the month before</h3>
+            <div class="monthly-growth-comparison-grid" id="monthly-growth-comparison"></div>
+          </section>
+          <section class="monthly-growth-achievements" aria-labelledby="monthly-growth-achievements-title">
+            <h3 id="monthly-growth-achievements-title">Achievements unlocked</h3>
+            <p class="monthly-growth-empty" id="monthly-growth-achievements-empty">No achievement records for this month.</p>
+            <ul class="monthly-growth-achievement-list" id="monthly-growth-achievements"></ul>
+          </section>
+        </section>
+
+        <section class="monthly-growth-goals" aria-labelledby="monthly-growth-goals-title">
+          <div class="growth-section-heading">
+            <div><p class="eyebrow">QUESTS FOR THIS YEAR</p><h2 id="monthly-growth-goals-title">Goal progress</h2></div>
+            <span class="growth-pixel-mark" aria-hidden="true"><svg class="pixel-icon"><use href="pixel-art-icons.svg#trophy"></use></svg></span>
+          </div>
+          <p class="monthly-growth-empty" id="monthly-growth-goals-empty">No yearly goals were found for this year.</p>
+          <div class="monthly-growth-goal-grid" id="monthly-growth-goals"></div>
+        </section>
+
+        <section class="monthly-growth-milestones" aria-label="Milestone timeline">
+          <section class="monthly-growth-panel" aria-labelledby="monthly-growth-completed-milestones-title">
+            <h2 id="monthly-growth-completed-milestones-title">Milestones completed this month</h2>
+            <p class="monthly-growth-empty" id="monthly-growth-completed-milestones-empty">Your milestone timeline will appear here.</p>
+            <ol class="monthly-growth-timeline" id="monthly-growth-completed-milestones"></ol>
+          </section>
+          <section class="monthly-growth-panel" aria-labelledby="monthly-growth-upcoming-milestones-title">
+            <h2 id="monthly-growth-upcoming-milestones-title">Upcoming milestones</h2>
+            <p class="monthly-growth-empty" id="monthly-growth-upcoming-milestones-empty">There are no upcoming dated milestones yet.</p>
+            <ol class="monthly-growth-timeline" id="monthly-growth-upcoming-milestones"></ol>
+          </section>
+        </section>
+
+        <section class="monthly-growth-reflections monthly-growth-panel" aria-labelledby="monthly-growth-reflections-title">
+          <div class="growth-section-heading">
+            <div><p class="eyebrow">NOTES FROM YOUR JOURNAL</p><h2 id="monthly-growth-reflections-title">Monthly reflections</h2></div>
+            <span class="growth-pixel-mark" aria-hidden="true"><svg class="pixel-icon"><use href="pixel-art-icons.svg#flower"></use></svg></span>
+          </div>
+          <p class="monthly-growth-empty" id="monthly-growth-reflections-empty">Daily reflections saved in this month will gather here.</p>
+          <div class="monthly-growth-reflection-list" id="monthly-growth-reflections"></div>
+        </section>
+      </section>
+
+      <section class="motivation-vault-view" data-app-view="motivation-vault" aria-labelledby="motivation-vault-title">
+        <header class="view-heading">
+          <p class="eyebrow">A SOFT PLACE TO COME BACK TO</p>
+          <h1 id="motivation-vault-title">Motivation Vault</h1>
+          <p>Keep the voices, memories, and kind reminders that help you remember why you began. Only you can open your vault.</p>
+        </header>
+        <p class="motivation-vault-status" id="motivation-vault-status" role="status" aria-live="polite"></p>
+
+        <section class="vault-featured-card" aria-labelledby="vault-featured-title">
+          <div class="vault-featured-art" aria-hidden="true">
+            <svg class="pixel-icon"><use href="pixel-art-icons.svg?v=3#heart"></use></svg>
+            <svg class="pixel-icon vault-moss-icon"><use href="pixel-art-icons.svg#frog"></use></svg>
+          </div>
+          <div class="vault-featured-copy">
+            <p class="eyebrow">A LITTLE REMINDER FOR YOU</p>
+            <h2 id="vault-featured-title">A message for when you need it most.</h2>
+            <p>Save a voice that helps you feel grounded, then come back to it whenever you need a gentle moment.</p>
+            <div class="vault-featured-preview" id="vault-featured-preview" hidden>
+              <video id="vault-featured-video" muted playsinline preload="metadata"></video>
+              <button class="vault-card-action" id="vault-featured-play" type="button">Open this message</button>
+            </div>
+            <button class="growth-button vault-encouragement-button" id="vault-encouragement-button" type="button">
+              <svg class="pixel-icon" aria-hidden="true"><use href="pixel-art-icons.svg?v=3#heart"></use></svg>
+              I Need a Little Encouragement
+            </button>
+          </div>
+        </section>
+
+        <section class="vault-actions" aria-label="Add a recording">
+          <button class="growth-button" id="vault-add-video" type="button">Add a video</button>
+          <button class="growth-button growth-button-soft" id="vault-record-video" type="button">Record a message</button>
+          <p id="vault-recording-support" class="vault-muted"></p>
+        </section>
+        <input id="vault-file-input" type="file" accept="video/mp4,video/quicktime,video/webm,video/ogg,.mp4,.mov,.webm,.ogv,.ogg" hidden>
+
+        <section class="vault-gallery-panel" aria-labelledby="vault-gallery-title">
+          <header class="growth-section-heading">
+            <div><p class="eyebrow">YOUR PRIVATE MEMORY SHELF</p><h2 id="vault-gallery-title">Saved recordings</h2></div>
+            <span class="growth-pixel-mark" aria-hidden="true"><svg class="pixel-icon"><use href="pixel-art-icons.svg?v=3#heart"></use></svg></span>
+          </header>
+          <form class="vault-filter-toolbar" id="vault-filter-form" role="search">
+            <label for="vault-search">Search your recordings</label>
+            <input id="vault-search" type="search" maxlength="160" placeholder="A person, a moment, a kind word">
+            <label for="vault-category-filter">Category</label>
+            <select id="vault-category-filter">
+              <option value="all">All memories</option>
+              <option value="family">My Family</option>
+              <option value="future_self">Messages to My Future Self</option>
+              <option value="friends_mentors">Friends &amp; Mentors</option>
+              <option value="personal_memories">Personal Memories</option>
+              <option value="special_moments">Special Moments</option>
+            </select>
+            <label class="vault-favorite-filter"><input id="vault-favorites-only" type="checkbox"> Favourites only</label>
+          </form>
+          <p id="vault-empty-state" class="vault-empty-state">
+            <svg class="pixel-icon" aria-hidden="true"><use href="pixel-art-icons.svg?v=3#heart"></use></svg>
+            <strong>Your memory shelf is waiting.</strong>
+            <span>Add a real recording from your device or make a new message with your camera. Nothing is shared publicly.</span>
+          </p>
+          <p id="vault-filter-empty" class="vault-empty-state" hidden>No recordings match those filters yet. You can try another search.</p>
+          <div class="vault-video-grid" id="vault-video-grid" aria-live="polite"></div>
+        </section>
+
+        <dialog class="vault-dialog vault-upload-dialog" id="vault-upload-dialog" aria-labelledby="vault-upload-title">
+          <form id="vault-metadata-form">
+            <button class="vault-dialog-close" id="vault-upload-close" type="button" aria-label="Close video details">×</button>
+            <p class="eyebrow">A MEMORY TO KEEP CLOSE</p>
+            <h2 id="vault-upload-title">Save a recording</h2>
+            <p class="vault-selected-file" id="vault-selected-file"></p>
+            <label for="vault-video-title">Title</label>
+            <input id="vault-video-title" name="title" maxlength="160" required>
+            <label for="vault-video-description">Description <span>(optional)</span></label>
+            <textarea id="vault-video-description" name="description" rows="2" maxlength="2000"></textarea>
+            <label for="vault-video-category">Category</label>
+            <select id="vault-video-category" name="category" required>
+              <option value="family">My Family</option>
+              <option value="future_self">Messages to My Future Self</option>
+              <option value="friends_mentors">Friends &amp; Mentors</option>
+              <option value="personal_memories">Personal Memories</option>
+              <option value="special_moments">Special Moments</option>
+            </select>
+            <label for="vault-video-note">Why this matters to me <span>(optional)</span></label>
+            <textarea id="vault-video-note" name="personal_note" rows="3" maxlength="4000" placeholder="What would you like future-you to remember?"></textarea>
+            <label for="vault-video-open-when">Open when... <span>(optional)</span></label>
+            <input id="vault-video-open-when" name="open_when" maxlength="240" list="vault-open-when-choices" placeholder="Open when you doubt yourself">
+            <datalist id="vault-open-when-choices">
+              <option value="Open when you feel like giving up"></option>
+              <option value="Open when you miss your family"></option>
+              <option value="Open when you doubt yourself"></option>
+              <option value="Open when you achieve something big"></option>
+              <option value="Open when you need a reminder of how far you've come"></option>
+            </datalist>
+            <label class="vault-favorite-toggle"><input id="vault-video-favorite" type="checkbox"> Keep this one close as a favourite</label>
+            <p class="vault-upload-status" id="vault-upload-status" role="status" aria-live="polite"></p>
+            <progress id="vault-upload-progress" max="100" aria-label="Video upload progress" hidden></progress>
+            <div class="vault-dialog-actions">
+              <button class="growth-button growth-button-soft" id="vault-upload-cancel" type="button">Cancel</button>
+              <button class="growth-button" id="vault-upload-submit" type="submit">Save recording</button>
+            </div>
+          </form>
+        </dialog>
+
+        <dialog class="vault-dialog vault-recorder-dialog" id="vault-recorder-dialog" aria-labelledby="vault-recorder-title">
+          <button class="vault-dialog-close" id="vault-recorder-close" type="button" aria-label="Close recording window">×</button>
+          <p class="eyebrow">A MESSAGE FROM YOU, FOR YOU</p>
+          <h2 id="vault-recorder-title">Record a little encouragement</h2>
+          <p>Use your camera only if you feel comfortable. Your recording stays private in your vault.</p>
+          <video class="vault-recorder-preview" id="vault-recorder-preview" autoplay muted playsinline hidden></video>
+          <p class="vault-recorder-status" id="vault-recorder-status" role="status" aria-live="polite"></p>
+          <p class="vault-recorder-timer" id="vault-recorder-timer" aria-live="off"></p>
+          <div class="vault-dialog-actions">
+            <button class="growth-button growth-button-soft" id="vault-recorder-cancel" type="button">Cancel</button>
+            <button class="growth-button" id="vault-recorder-start" type="button">Start recording</button>
+            <button class="growth-button" id="vault-recorder-stop" type="button" hidden>Stop and save</button>
+          </div>
+        </dialog>
+
+        <dialog class="vault-dialog vault-player-dialog" id="vault-player-dialog" aria-labelledby="vault-player-title">
+          <button class="vault-dialog-close" id="vault-player-close" type="button" aria-label="Close video player">×</button>
+          <p class="eyebrow">TAKE THIS MOMENT AT YOUR OWN PACE</p>
+          <h2 id="vault-player-title">A kind message for you</h2>
+          <p class="vault-player-kind-words">Take a breath. You don't have to figure everything out today. One small step is enough.</p>
+          <video id="vault-player-video" controls playsinline preload="metadata"></video>
+          <p id="vault-player-status" class="vault-player-status" role="status" aria-live="polite"></p>
+          <button class="growth-button growth-button-soft" id="vault-player-replay" type="button">Replay this message</button>
+        </dialog>
+      </section>
+
       <footer class="page-footer">Made for progress, not perfection <span aria-hidden="true"><svg class="pixel-icon"><use href="pixel-art-icons.svg#flower"></use></svg></span></footer>
       </main>
     </div>
@@ -896,13 +1098,13 @@
       <section class="guided-tour-panel" id="guided-tour-panel" role="dialog" aria-modal="true" aria-labelledby="guided-tour-title" aria-describedby="guided-tour-message" tabindex="-1">
         <div class="guided-tour-heading">
           <span class="guided-tour-label">MOSS'S GARDEN TOUR</span>
-          <span class="guided-tour-step" id="guided-tour-step">1 / 11</span>
+          <span class="guided-tour-step" id="guided-tour-step">1 / 13</span>
           <button class="guided-tour-close" id="guided-tour-close" type="button" aria-label="Skip guided tour">×</button>
         </div>
         <p class="guided-tour-destination" id="guided-tour-destination" aria-live="polite"></p>
         <h2 id="guided-tour-title">Let's explore your garden</h2>
         <p class="guided-tour-message" id="guided-tour-message" aria-live="polite"></p>
-        <div class="guided-tour-progress" role="progressbar" id="guided-tour-progress" aria-label="Tour progress" aria-valuemin="1" aria-valuemax="11" aria-valuenow="1">
+        <div class="guided-tour-progress" role="progressbar" id="guided-tour-progress" aria-label="Tour progress" aria-valuemin="1" aria-valuemax="13" aria-valuenow="1">
           <span id="guided-tour-progress-fill"></span>
         </div>
         <div class="guided-tour-controls">

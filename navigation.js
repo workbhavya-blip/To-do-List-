@@ -8,8 +8,10 @@ const APP_PAGES = new Set([
   "fruit-shop",
   "my-companion",
   "achievements",
+  "motivation-vault",
   "daily-login-calendar",
   "yearly-goals",
+  "monthly-growth-report",
 ]);
 
 function showAppPage() {
@@ -28,6 +30,13 @@ function showAppPage() {
     link.classList.toggle("is-active", active);
     if (active) {
       link.setAttribute("aria-current", "page");
+      if (window.matchMedia("(max-width: 760px)").matches) {
+        link.scrollIntoView({
+          block: "nearest",
+          inline: "center",
+          behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth",
+        });
+      }
     } else {
       link.removeAttribute("aria-current");
     }

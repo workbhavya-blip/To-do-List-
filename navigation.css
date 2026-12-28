@@ -251,13 +251,18 @@
 
   .primary-nav-links {
     height: 100%;
-    grid-template-columns: repeat(10, minmax(0, 1fr));
+    display: flex;
     align-items: stretch;
-    gap: 0;
+    gap: 2px;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scrollbar-width: thin;
+    scroll-snap-type: x mandatory;
   }
 
   .nav-link {
-    min-width: 0;
+    min-width: 68px;
+    flex: 0 0 68px;
     min-height: 0;
     flex-direction: column;
     justify-content: center;
@@ -267,6 +272,7 @@
     font-size: clamp(7px, 1.8vw, 9px);
     line-height: 1.1;
     text-align: center;
+    scroll-snap-align: center;
   }
 
   .nav-link > span:first-child {

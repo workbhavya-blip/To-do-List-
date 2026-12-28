@@ -64,6 +64,20 @@
       expression: "curious",
     },
     {
+      route: "monthly-growth-report",
+      target: ".monthly-growth-overview",
+      title: "See how your garden grew",
+      message: "Your Monthly Growth Report gathers saved tasks, focus sessions, login days, XP, achievements, goal progress, milestones, and journal notes. Choose an earlier month whenever you want to look back.",
+      expression: "happy",
+    },
+    {
+      route: "motivation-vault",
+      target: ".vault-featured-card",
+      title: "Keep a kind voice close",
+      message: "Your Motivation Vault is a private shelf for real recordings from people and moments that matter. Play one whenever you need a gentle reminder that you don't have to take every step at once.",
+      expression: "calm",
+    },
+    {
       route: "daily-login-calendar",
       target: ".daily-calendar-card",
       title: "Keep a gentle visit journal",

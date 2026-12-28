@@ -428,13 +428,15 @@
     await loadFeatureScript("forest.js?v=4");
     await loadFeatureScript("garden.js?v=2");
     await loadFeatureScript("companion.js?v=4");
-    await loadFeatureScript("navigation.js?v=4");
+    await loadFeatureScript("navigation.js?v=5");
     await loadFeatureScript("achievements.js?v=3");
     await loadFeatureScript("growth-journal.js?v=3");
+    await loadFeatureScript("monthly-growth-report.js?v=1");
     await loadFeatureScript("focus.js?v=2");
     await loadFeatureScript("app.js?v=5");
     await loadFeatureScript("profile.js?v=3");
-    await loadFeatureScript("guided-tour.js?v=3");
+    await loadFeatureScript("motivation-vault.js?v=1");
+    await loadFeatureScript("guided-tour.js?v=5");
     await loadFeatureScript("daily-calendar.js?v=4");
 
     appStarted = true;

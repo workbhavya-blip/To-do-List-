@@ -1,8 +1,8 @@
 # BloomList — Grow as You Go
 
-BloomList is an ADHD-friendly productivity garden with tasks, a brain dump, focus sessions, a virtual forest, Moss customisation, personal achievements, a daily login calendar, a personal growth journal, and yearly goals. Each account keeps its own progress, and every five completed tasks help grow a tree.
+BloomList is an ADHD-friendly productivity garden with tasks, a brain dump, focus sessions, a virtual forest, Moss customisation, personal achievements, a daily login calendar, a personal growth journal, yearly goals, an independent Monthly Growth Report, and a private Motivation Vault for personal video recordings. Each account keeps its own progress, and every five completed tasks help grow a tree.
 
-The Today page offers an interactive Moss-led guided tour of all nine tabs, with a final stop for account preferences. New users can start the tour from onboarding after their completion is saved.
+The Today page offers an interactive Moss-led guided tour of the main pages, with a final stop for account preferences. New users can start the tour from onboarding after their completion is saved.
 
 The interface uses a cozy pixel-game theme with Press Start 2P, Silkscreen, and Nunito typography. Its reusable pixel icon sprite is `pixel-art-icons.svg`; login dates, activity history, journal entries, goals, milestones, and reminders are separate from existing task records.
 
@@ -19,9 +19,9 @@ BloomList uses Supabase Auth, PostgreSQL, row-level security (RLS), and private 
    npx supabase db push
    ```
 
-   The migrations create private profiles and per-account app-state rows, RLS policies, a new-user profile/starter-garden trigger, a private avatar bucket, a per-user daily login/reward ledger, journal and immutable activity records, yearly goals and progress history, milestones, and reminders. Tasks retain their existing JSON state format; completion events are separately snapshotted so later task edits or deletion do not erase newly recorded activity.
-3. In `supabase-config.js`, replace the placeholder URL and key with the project URL and public anon/publishable key from **Project Settings → API**. Never put a service-role key in this file.
-4. Deploy the account-deletion function and configure its exact allowed site origin:
+   The migrations create private profiles and per-account app-state rows, RLS policies, a new-user profile/starter-garden trigger, private avatar and Motivation Vault buckets, a per-user daily login/reward ledger, journal and immutable activity records, yearly goals and progress history, milestones, reminders, and private video metadata. Tasks retain their existing JSON state format; completion events are separately snapshotted so later task edits or deletion do not erase newly recorded activity.
+3. Configure `supabase-config.js` with the project URL and public anon/publishable key from **Project Settings → API**. Never put a service-role key in this file.
+4. Deploy the account-deletion function after applying the migrations; it removes private avatars and Motivation Vault objects before deleting an account. Configure its exact allowed site origin:
 
    ```powershell
    npx supabase functions deploy delete-account --project-ref YOUR_PROJECT_REF
@@ -46,7 +46,9 @@ BloomList uses Supabase Auth, PostgreSQL, row-level security (RLS), and private 
 - The Daily Login Calendar stores one visit per local calendar day after an explicit successful sign-in (not on refresh or restored sessions). Its RLS-protected history and one-time milestone rewards remain in Supabase across sessions.
 - Daily task, subtask, focus, XP, fruit, and achievement activity is saved as per-user event history. Existing task/focus/forest state is used to seed records still present when the feature first loads; events from tasks deleted before this migration cannot be reconstructed if no historical snapshot exists.
 - Journal reflections and goals are stored in dedicated RLS-protected rows. Goal progress changes create a separate history record, and milestones/reminders remain attached to their owner's goal.
+- Monthly Growth Report is a separate sidebar page. It reads the signed-in user's activity, login, journal, goal, milestone, and progress-history rows to create historical month comparisons and goal charts; it does not use sample data or merge with Calendar & Journal or Yearly Goals.
+- Motivation Vault is a separate, authenticated sidebar page. Its videos are stored in a private Supabase Storage bucket, with user-owned metadata protected by RLS and short-lived signed playback links. MP4, MOV, WebM, OGV, and OGG uploads are limited to 250 MB per recording; browser recording is offered only when camera and microphone recording are supported.
 - Goal reminders are in-app only and are checked while BloomList is open. The app does not claim to notify when closed; no push service or background scheduler is configured.
 - Account deletion requires the deployed Edge Function. It deletes the authenticated Supabase user; database rows cascade, and the function removes the private avatar first.
 
-The Supabase URL/key placeholders are intentional. Until you configure a real project, authentication remains unavailable and the app displays a setup message rather than pretending to sign users in.
+If `supabase-config.js` contains placeholders, authentication remains unavailable and the app displays a setup message rather than pretending to sign users in. Use only a public anon/publishable key in browser code.

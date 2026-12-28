@@ -24,9 +24,12 @@ if (!gotLock) {
 
 let mossWindow = null;
 let settingsWindow = null;
+let taskWidgetWindow = null;
+let bloomlistWindow = null;
 let tray = null;
 let isQuitting = false;
 let pollTimer = null;
+let cachedTasksPayload = { tasks: [], loading: false, offline: false, error: null };
 
 const statePath = () => path.join(app.getPath("userData"), "moss-state.json");
 const sessionPath = () => path.join(app.getPath("userData"), "moss-session.json");
@@ -41,6 +44,8 @@ const defaultState = {
   quietStart: null,
   quietEnd: null,
   position: null,
+  widgetPosition: null,
+  keepWidgetOnRestore: false,
   notifiedToday: { date: "", ids: [] },
   userEmail: null,
   upcomingReminders: [],
@@ -196,6 +201,122 @@ function openSettingsWindow(tab = "settings") {
   settingsWindow.loadFile(path.join(__dirname, "settings.html"));
   settingsWindow.webContents.once("did-finish-load", () => {
     settingsWindow.webContents.send("moss:switch-tab", tab);
+  });
+}
+
+function broadcastTasks() {
+  if (taskWidgetWindow && !taskWidgetWindow.isDestroyed()) {
+    taskWidgetWindow.webContents.send("moss:tasks-updated", cachedTasksPayload);
+  }
+}
+
+async function fetchTasksForWidget() {
+  cachedTasksPayload = { ...cachedTasksPayload, loading: true, error: null };
+  broadcastTasks();
+  try {
+    const client = getSupabase();
+    const { data: sessionData, error: sessionError } = await client.auth.getSession();
+    if (sessionError || !sessionData?.session?.user) {
+      cachedTasksPayload = { tasks: [], loading: false, offline: false, error: "Sign in via Settings to sync tasks." };
+      broadcastTasks();
+      return cachedTasksPayload;
+    }
+    const { data, error } = await client
+      .from("bloomlist_user_state")
+      .select("state_value")
+      .eq("user_id", sessionData.session.user.id)
+      .eq("state_key", "get-it-done.tasks.v1")
+      .maybeSingle();
+    if (error) throw error;
+    const tasks = Array.isArray(data?.state_value) ? data.state_value : [];
+    cachedTasksPayload = { tasks, loading: false, offline: false, error: null };
+    broadcastTasks();
+    return cachedTasksPayload;
+  } catch (error) {
+    cachedTasksPayload = { ...cachedTasksPayload, loading: false, offline: true, error: null };
+    broadcastTasks();
+    return cachedTasksPayload;
+  }
+}
+
+function showTaskWidget() {
+  if (taskWidgetWindow && !taskWidgetWindow.isDestroyed()) {
+    taskWidgetWindow.show();
+    void fetchTasksForWidget();
+    return;
+  }
+  const width = 320;
+  const height = 400;
+  const primary = screen.getPrimaryDisplay().workArea;
+  const initialPos = state.widgetPosition
+    ? clampPosition(state.widgetPosition.x, state.widgetPosition.y, width, height)
+    : { x: primary.x + 24, y: primary.y + primary.height - height - 24 };
+
+  taskWidgetWindow = new BrowserWindow({
+    width,
+    height,
+    minWidth: 260,
+    minHeight: 72,
+    x: initialPos.x,
+    y: initialPos.y,
+    transparent: true,
+    frame: false,
+    alwaysOnTop: true,
+    minimizable: false,
+    resizable: true,
+    hasShadow: false,
+    webPreferences: {
+      preload: path.join(__dirname, "preload.js"),
+      contextIsolation: true,
+      nodeIntegration: false,
+    },
+  });
+  taskWidgetWindow.setAlwaysOnTop(true, "screen-saver");
+  taskWidgetWindow.loadFile(path.join(__dirname, "task-widget.html"));
+  taskWidgetWindow.on("close", (event) => {
+    if (!isQuitting) {
+      event.preventDefault();
+      taskWidgetWindow.hide();
+    }
+  });
+  void fetchTasksForWidget();
+}
+
+function hideTaskWidget() {
+  if (taskWidgetWindow && !taskWidgetWindow.isDestroyed()) {
+    taskWidgetWindow.hide();
+  }
+}
+
+function openBloomListWindow() {
+  if (bloomlistWindow && !bloomlistWindow.isDestroyed()) {
+    if (bloomlistWindow.isMinimized()) bloomlistWindow.restore();
+    bloomlistWindow.show();
+    bloomlistWindow.focus();
+    return;
+  }
+  bloomlistWindow = new BrowserWindow({
+    width: 1200,
+    height: 820,
+    title: "BloomList",
+    autoHideMenuBar: true,
+  });
+  bloomlistWindow.loadURL(BLOOMLIST_URL);
+
+  bloomlistWindow.on("minimize", () => {
+    showTaskWidget();
+  });
+  bloomlistWindow.on("restore", () => {
+    if (!state.keepWidgetOnRestore) hideTaskWidget();
+  });
+  bloomlistWindow.on("show", () => {
+    if (!state.keepWidgetOnRestore) hideTaskWidget();
+  });
+  bloomlistWindow.on("close", (event) => {
+    if (!isQuitting) {
+      event.preventDefault();
+      bloomlistWindow.hide();
+    }
   });
 }
 
@@ -467,7 +588,7 @@ ipcMain.on("moss:save-position", () => {
 });
 
 ipcMain.on("moss:open-bloomlist", () => {
-  shell.openExternal(BLOOMLIST_URL);
+  openBloomListWindow();
 });
 
 ipcMain.on("moss:open-settings", (_event, tab) => {
@@ -483,7 +604,8 @@ ipcMain.on("moss:hide", () => {
 
 ipcMain.on("moss:show-context-menu", (event) => {
   const menu = Menu.buildFromTemplate([
-    { label: "Open BloomList", click: () => shell.openExternal(BLOOMLIST_URL) },
+    { label: "Open BloomList", click: () => openBloomListWindow() },
+    { label: "Task Widget", click: () => showTaskWidget() },
     { label: "Reminders", click: () => openSettingsWindow("reminders") },
     { label: "Settings", click: () => openSettingsWindow("settings") },
     {
@@ -567,4 +689,61 @@ ipcMain.handle("moss:update-settings", async (_event, patch) => {
 ipcMain.handle("moss:refresh-reminders", async () => {
   await pollSupabaseReminders();
   return { ok: true };
+});
+
+ipcMain.handle("moss:get-tasks", async () => {
+  return fetchTasksForWidget();
+});
+
+ipcMain.handle("moss:refresh-tasks", async () => {
+  return fetchTasksForWidget();
+});
+
+ipcMain.handle("moss:toggle-task", async (_event, { taskId, done }) => {
+  try {
+    const client = getSupabase();
+    const { data: sessionData } = await client.auth.getSession();
+    const userId = sessionData?.session?.user?.id;
+    if (!userId) return { error: "Not signed in" };
+    const nextTasks = (cachedTasksPayload.tasks || []).map((t) =>
+      t.id === taskId ? { ...t, done: Boolean(done), completedAt: done ? new Date().toISOString() : null } : t
+    );
+    const { error } = await client.rpc("save_own_bloomlist_state", {
+      p_user_id: userId,
+      p_key: "get-it-done.tasks.v1",
+      p_value: nextTasks,
+    });
+    if (error) throw error;
+    cachedTasksPayload = { tasks: nextTasks, loading: false, offline: false, error: null };
+    broadcastTasks();
+    if (bloomlistWindow && !bloomlistWindow.isDestroyed()) {
+      bloomlistWindow.webContents.reloadIgnoringCache();
+    }
+    return { ok: true };
+  } catch (error) {
+    return { error: error.message };
+  }
+});
+
+ipcMain.on("moss:move-widget", (_event, { dx, dy }) => {
+  if (!taskWidgetWindow || taskWidgetWindow.isDestroyed()) return;
+  const [x, y] = taskWidgetWindow.getPosition();
+  taskWidgetWindow.setPosition(Math.round(x + dx), Math.round(y + dy));
+});
+
+ipcMain.on("moss:save-widget-position", () => {
+  if (!taskWidgetWindow || taskWidgetWindow.isDestroyed()) return;
+  const [x, y] = taskWidgetWindow.getPosition();
+  state.widgetPosition = { x, y };
+  saveState();
+});
+
+ipcMain.on("moss:set-widget-collapsed", (_event, collapsed) => {
+  if (!taskWidgetWindow || taskWidgetWindow.isDestroyed()) return;
+  const [w] = taskWidgetWindow.getSize();
+  taskWidgetWindow.setSize(w, collapsed ? 64 : 400);
+});
+
+ipcMain.on("moss:hide-widget", () => {
+  hideTaskWidget();
 });

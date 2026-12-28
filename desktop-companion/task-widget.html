@@ -1,0 +1,227 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <title>Moss Today</title>
+    <style>
+      * { box-sizing: border-box; }
+      html, body {
+        margin: 0;
+        padding: 0;
+        width: 100%;
+        height: 100%;
+        overflow: hidden;
+        background: transparent;
+        font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+        color: #463f37;
+      }
+
+      .widget-shell {
+        display: flex;
+        flex-direction: column;
+        width: 100%;
+        height: 100%;
+        border: 2px solid #d8c6a8;
+        border-radius: 16px;
+        background: rgba(255, 250, 242, 0.96);
+        box-shadow: 0 12px 30px rgba(64, 48, 36, 0.22);
+        overflow: hidden;
+      }
+
+      .widget-header {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 10px 12px;
+        background: linear-gradient(135deg, #f3ecdc, #e9f0e2);
+        border-bottom: 1.5px solid #e2d5bd;
+        cursor: grab;
+        user-select: none;
+      }
+      .widget-header:active { cursor: grabbing; }
+
+      .widget-moss {
+        width: 34px;
+        height: 36px;
+        flex: 0 0 auto;
+      }
+
+      .widget-title-wrap {
+        min-width: 0;
+        flex: 1;
+      }
+      .widget-eyebrow {
+        margin: 0;
+        font-size: 10px;
+        font-weight: 800;
+        letter-spacing: 0.8px;
+        color: #5b7454;
+      }
+      .widget-quote {
+        margin: 2px 0 0;
+        font-size: 11px;
+        color: #6b6154;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+
+      .widget-controls {
+        display: flex;
+        gap: 4px;
+      }
+      .icon-btn {
+        width: 24px;
+        height: 24px;
+        border: 1.5px solid #cbb99a;
+        border-radius: 6px;
+        background: #fffaf0;
+        color: #5c5346;
+        font-size: 13px;
+        font-weight: 700;
+        line-height: 1;
+        cursor: pointer;
+      }
+      .icon-btn:hover { background: #efe6d3; }
+
+      .widget-body {
+        flex: 1;
+        overflow-y: auto;
+        padding: 12px;
+      }
+      .widget-shell.is-collapsed .widget-body {
+        display: none;
+      }
+
+      .progress-row {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        font-size: 12px;
+        font-weight: 700;
+        margin-bottom: 6px;
+      }
+      .progress-counts {
+        font-size: 11px;
+        color: #6b6154;
+        font-weight: 600;
+      }
+      .progress-track {
+        height: 8px;
+        border-radius: 999px;
+        background: #eae2d0;
+        overflow: hidden;
+        margin-bottom: 12px;
+      }
+      .progress-fill {
+        height: 100%;
+        width: 0%;
+        background: linear-gradient(90deg, #85b58b, #6f9e75);
+        transition: width 0.25s ease;
+      }
+
+      .section-label {
+        margin: 10px 0 6px;
+        font-size: 10px;
+        font-weight: 800;
+        letter-spacing: 0.8px;
+        color: #7c6f5e;
+      }
+
+      .task-list {
+        list-style: none;
+        margin: 0;
+        padding: 0;
+        display: grid;
+        gap: 6px;
+      }
+      .task-item {
+        display: flex;
+        align-items: flex-start;
+        gap: 8px;
+        padding: 7px 9px;
+        border: 1px solid #e6dcc8;
+        border-radius: 8px;
+        background: #fffdf8;
+        font-size: 12px;
+        line-height: 1.35;
+      }
+      .task-item.is-done {
+        opacity: 0.72;
+        background: #f5f1e6;
+      }
+      .task-item.is-done .task-title {
+        text-decoration: line-through;
+      }
+      .task-check {
+        margin-top: 2px;
+        accent-color: #6f9e75;
+        cursor: pointer;
+      }
+      .empty-note {
+        margin: 0;
+        font-size: 11px;
+        color: #8a7e6e;
+      }
+
+      .status-banner {
+        margin-bottom: 8px;
+        padding: 6px 8px;
+        border-radius: 7px;
+        font-size: 11px;
+        background: #f3ecdc;
+        color: #5c5346;
+      }
+      .status-banner.is-error {
+        background: #fbeaea;
+        color: #9e3541;
+      }
+      [hidden] { display: none !important; }
+    </style>
+  </head>
+  <body>
+    <div class="widget-shell" id="widget-shell">
+      <header class="widget-header" id="widget-header">
+        <svg class="widget-moss" viewBox="0 0 80 86" aria-hidden="true">
+          <path d="M40 24Q40 14 40 10" fill="none" stroke="#668d6c" stroke-width="2" stroke-linecap="round"/>
+          <path d="M40 13C33 8 28 11 31 18C34 21 38 19 40 13Z" fill="#85b58b"/>
+          <path d="M40 13C46 6 53 9 49 17C46 21 42 19 40 13Z" fill="#9dc79e"/>
+          <path d="M19 52C19 33 27 23 40 23C53 23 61 33 61 52C61 68 53 75 40 75C27 75 19 68 19 52Z" fill="#a6cba3" stroke="#7da882" stroke-width="1.5"/>
+          <circle cx="32" cy="46" r="2.7" fill="#594350"/>
+          <circle cx="48" cy="46" r="2.7" fill="#594350"/>
+          <path d="M35 53Q40 58 45 53" fill="none" stroke="#684c59" stroke-width="1.8" stroke-linecap="round"/>
+        </svg>
+        <div class="widget-title-wrap">
+          <p class="widget-eyebrow">MOSS TODAY</p>
+          <p class="widget-quote" id="widget-quote">Look how far you've come!</p>
+        </div>
+        <div class="widget-controls">
+          <button class="icon-btn" id="widget-refresh" type="button" title="Refresh">↻</button>
+          <button class="icon-btn" id="widget-collapse" type="button" title="Collapse / Expand">−</button>
+          <button class="icon-btn" id="widget-close" type="button" title="Hide widget">×</button>
+        </div>
+      </header>
+
+      <div class="widget-body">
+        <div class="status-banner" id="widget-status" hidden></div>
+
+        <div class="progress-row">
+          <span id="progress-label">Today's Progress: 0/0</span>
+          <span class="progress-counts" id="progress-counts">0 done • 0 left</span>
+        </div>
+        <div class="progress-track">
+          <div class="progress-fill" id="progress-fill"></div>
+        </div>
+
+        <p class="section-label">LEFT TO DO</p>
+        <ul class="task-list" id="todo-list"></ul>
+        <p class="empty-note" id="todo-empty" hidden>All caught up for today!</p>
+
+        <p class="section-label">COMPLETED</p>
+        <ul class="task-list" id="done-list"></ul>
+        <p class="empty-note" id="done-empty" hidden>No completed tasks yet today.</p>
+      </div>
+    </div>
+    <script src="task-widget.js"></script>
+  </body>
+</html>

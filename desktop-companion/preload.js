@@ -12,6 +12,18 @@ contextBridge.exposeInMainWorld("mossDesktop", {
   signOut: () => ipcRenderer.invoke("moss:sign-out"),
   updateSettings: (patch) => ipcRenderer.invoke("moss:update-settings", patch),
   refreshReminders: () => ipcRenderer.invoke("moss:refresh-reminders"),
+  getTasks: () => ipcRenderer.invoke("moss:get-tasks"),
+  toggleTask: (taskId, done) => ipcRenderer.invoke("moss:toggle-task", { taskId, done }),
+  refreshTasks: () => ipcRenderer.invoke("moss:refresh-tasks"),
+  moveWidget: (dx, dy) => ipcRenderer.send("moss:move-widget", { dx, dy }),
+  saveWidgetPosition: () => ipcRenderer.send("moss:save-widget-position"),
+  setWidgetCollapsed: (collapsed) => ipcRenderer.send("moss:set-widget-collapsed", collapsed),
+  hideWidget: () => ipcRenderer.send("moss:hide-widget"),
+  onTasksUpdated: (callback) => {
+    const handler = (_event, payload) => callback(payload);
+    ipcRenderer.on("moss:tasks-updated", handler);
+    return () => ipcRenderer.removeListener("moss:tasks-updated", handler);
+  },
   onStateUpdate: (callback) => {
     const handler = (_event, state) => callback(state);
     ipcRenderer.on("moss:state-updated", handler);

@@ -23,6 +23,7 @@
     $("#setting-enabled").checked = state.visible !== false;
     $("#setting-startup").checked = Boolean(state.openAtLogin);
     $("#setting-animations").checked = state.animationsEnabled !== false;
+    $("#setting-keep-widget").checked = Boolean(state.keepWidgetOnRestore);
     $("#setting-look").value = state.look || "sage";
     $("#setting-max-per-day").value = String(state.maxPerDay ?? 3);
     $("#setting-quiet-start").value = state.quietStart || "";
@@ -85,6 +86,7 @@
       visible: $("#setting-enabled").checked,
       openAtLogin: $("#setting-startup").checked,
       animationsEnabled: $("#setting-animations").checked,
+      keepWidgetOnRestore: $("#setting-keep-widget").checked,
       look: $("#setting-look").value,
       maxPerDay: Number($("#setting-max-per-day").value) || 3,
       quietStart: $("#setting-quiet-start").value || null,

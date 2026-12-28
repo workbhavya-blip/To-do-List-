@@ -85,6 +85,25 @@ body[data-forest-theme="starry-night"] .topbar .brand-word { color: #fff8ee; }
 .fruit-counter-icon::after { position: absolute; top: 1px; right: 3px; width: 6px; height: 4px; border-radius: 100% 0; background: #78a875; content: ""; transform: rotate(-28deg); }
 .fruit-counter-label { font-weight: 500; }
 
+.task-forest-widget {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 82px;
+  margin: -4px 0 16px;
+  padding: 8px 13px;
+  border: 1px solid #f0e2e8;
+  border-radius: 12px;
+  background: linear-gradient(110deg, #fff8fb, #f8f6ef);
+}
+.task-forest-tree { width: 56px; flex: 0 0 56px; margin: 0; }
+.task-forest-copy { min-width: 0; flex: 1; }
+.task-forest-copy .eyebrow { margin: 0 0 4px; font-size: 8px; letter-spacing: 1px; }
+.task-forest-message { margin: 0 0 7px; color: #806b76; font-size: 10px; font-weight: 600; }
+.task-forest-track { height: 6px; overflow: hidden; border-radius: 8px; background: #f0e5e9; }
+.task-forest-track span { display: block; width: 0; height: 100%; border-radius: inherit; background: linear-gradient(90deg, #dca2b7, #8cb992); transition: width .55s ease; }
+.task-forest-progress-label { margin: 5px 0 0; color: #a18b96; font-size: 8px; }
+
 .forest-section,
 .forest-shop-section {
   margin: 0 0 20px;

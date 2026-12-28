@@ -1,0 +1,15 @@
+# Local environment files
+.env
+.env.*
+*.env
+Project.env
+
+# Vercel CLI
+.vercel
+
+# OS files
+.DS_Store
+Thumbs.db
+
+.vercel
+.env*

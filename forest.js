@@ -66,6 +66,11 @@ let shopCategory = "backgrounds";
 const forestFruitBalance = document.querySelector("#forest-fruit-balance");
 const shopFruitBalance = document.querySelector("#forest-shop-fruit-balance");
 const currentTree = document.querySelector("#forest-current-tree");
+const taskForestTree = document.querySelector("#task-forest-tree");
+const taskForestMessage = document.querySelector("#task-forest-message");
+const taskForestProgress = document.querySelector("#task-forest-progress");
+const taskForestFill = document.querySelector("#task-forest-fill");
+const taskForestProgressLabel = document.querySelector("#task-forest-progress-label");
 const growthStage = document.querySelector("#forest-growth-stage");
 const growthMessage = document.querySelector("#forest-growth-message");
 const growthProgress = document.querySelector("#forest-growth-progress");
@@ -201,6 +206,8 @@ let hasSavedForest = loadedForest !== null;
 let statusTimeout;
 let growthAnimationTimeout;
 let blossomAnimationTimeout;
+let taskTreeAnimationTimeout;
+let taskTreeMatureResetTimeout;
 
 function saveForest() {
   try {
@@ -315,6 +322,24 @@ function renderCurrentTree() {
   growthProgress.setAttribute("aria-valuenow", String(progress));
   growthLabel.textContent = `${progress} of ${TASKS_PER_TREE} tasks · One small step at a time.`;
   currentTree.dataset.species = forest.selectedTreeSpecies;
+  renderTaskForestTree();
+}
+
+function renderTaskForestTree(matured = false) {
+  const progress = matured ? TASKS_PER_TREE : forest.currentTreeProgress;
+  const stage = matured ? "mature" : getStage(progress);
+  taskForestTree.innerHTML = treeSvg(progress, matured);
+  taskForestTree.dataset.stage = stage;
+  taskForestTree.dataset.species = forest.selectedTreeSpecies;
+  taskForestMessage.textContent = matured
+    ? "Your tree bloomed! A new sapling is ready."
+    : progress === 0
+      ? "Ready when you are. One small step is enough."
+      : `${stageLabel(stage)} — one task at a time.`;
+  taskForestFill.style.width = `${(progress / TASKS_PER_TREE) * 100}%`;
+  taskForestProgress.setAttribute("aria-valuenow", String(progress));
+  taskForestProgress.setAttribute("aria-valuetext", `${progress} of ${TASKS_PER_TREE} tasks toward your next tree`);
+  taskForestProgressLabel.textContent = `${progress} of ${TASKS_PER_TREE} tasks toward your next tree`;
 }
 
 function renderTreeCollection() {
@@ -565,9 +590,23 @@ function renderForest() {
 }
 
 function animateGrowth(matured) {
-  if (!forest.animationsEnabled || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  clearTimeout(taskTreeAnimationTimeout);
+  clearTimeout(taskTreeMatureResetTimeout);
+  if (!forest.animationsEnabled || (window.BloomListAuth?.shouldReduceMotion?.() ?? window.matchMedia("(prefers-reduced-motion: reduce)").matches)) {
+    if (matured) renderTaskForestTree();
+    return;
+  }
   clearTimeout(growthAnimationTimeout);
   clearTimeout(blossomAnimationTimeout);
+  taskForestTree.classList.remove("is-growing", "is-blossoming");
+  void taskForestTree.offsetWidth;
+  taskForestTree.classList.add("is-growing", "is-blossoming");
+  taskTreeAnimationTimeout = setTimeout(() => {
+    taskForestTree.classList.remove("is-growing", "is-blossoming");
+  }, 1900);
+  if (matured) {
+    taskTreeMatureResetTimeout = setTimeout(() => renderTaskForestTree(), 1900);
+  }
   currentTree.classList.remove("is-blossoming");
   treeGrid.querySelectorAll(".forest-tree-card.is-blossoming").forEach((card) => card.classList.remove("is-blossoming"));
   currentTree.classList.remove("is-growing");
@@ -627,6 +666,7 @@ function creditTaskCompletion(task, animate = true) {
     }
     renderForest();
     document.dispatchEvent(new CustomEvent(FOREST_READY_EVENT, { detail: forestAchievementDetail() }));
+    renderTaskForestTree(matured);
     animateGrowth(matured);
     showForestStatus(
       matured ? "Your tree blossomed and is fully grown! A fruit is ready to collect." : "A little more growth in your forest. Nice work.",
@@ -796,7 +836,7 @@ document.querySelectorAll("[data-shop-category]").forEach((button) => {
 const parallaxLayer = document.querySelector("#forest-parallax");
 let parallaxFrame = false;
 window.addEventListener("scroll", () => {
-  if (parallaxFrame || !forest.animationsEnabled || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  if (parallaxFrame || !forest.animationsEnabled || (window.BloomListAuth?.shouldReduceMotion?.() ?? window.matchMedia("(prefers-reduced-motion: reduce)").matches)) return;
   parallaxFrame = true;
   requestAnimationFrame(() => {
     parallaxLayer.style.setProperty("--forest-parallax-y", `${Math.min(window.scrollY * -0.025, 0)}px`);

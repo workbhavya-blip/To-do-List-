@@ -88,7 +88,7 @@ function createFireflies() {
 function reactToTaskCompletion() {
   if (
     document.body.classList.contains("forest-motion-off") ||
-    window.matchMedia("(prefers-reduced-motion: reduce)").matches
+    (window.BloomListAuth?.shouldReduceMotion?.() ?? window.matchMedia("(prefers-reduced-motion: reduce)").matches)
   ) return;
 
   clearTimeout(celebrationTimeout);

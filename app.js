@@ -1128,7 +1128,7 @@ function showNextStep(taskId) {
     .find((item) => item.dataset.id === nextSubtask.id);
   if (nextItem) {
     nextItem.scrollIntoView({
-      behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth",
+      behavior: (window.BloomListAuth?.shouldReduceMotion?.() ?? window.matchMedia("(prefers-reduced-motion: reduce)").matches) ? "auto" : "smooth",
       block: "center",
     });
     nextItem.querySelector(".subtask-check").focus({ preventScroll: true });

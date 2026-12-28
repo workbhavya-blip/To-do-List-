@@ -1,0 +1,7 @@
+supabase
+.git
+.env
+.env.*
+*.env
+Project.env
+README.md

@@ -22,12 +22,15 @@ const DEFAULT_COMPANION = {
   completedTaskIds: [],
   treesGrown: 0,
   pose: "calm",
+  position: null,
+  hidden: false,
   equipped: { hats: null, clothing: null, accessories: null, shoes: null, effects: null },
 };
 const companionDock = document.querySelector("#companion-dock");
 const companionBubble = document.querySelector("#companion-bubble");
 const companionMessage = document.querySelector("#companion-message");
 const companionCharacter = document.querySelector("#companion-character");
+const companionRestore = document.querySelector("#companion-restore");
 const companionNameInput = document.querySelector("#companion-name");
 const companionNameLabel = document.querySelector("#companion-name-label");
 const companionLookSelect = document.querySelector("#companion-look");
@@ -87,6 +90,10 @@ function loadCompanion() {
         ? parsed.treesGrown
         : 0,
       pose: ["calm", "happy", "cozy"].includes(parsed.pose) ? parsed.pose : "calm",
+      position: Number.isFinite(parsed.position?.left) && Number.isFinite(parsed.position?.top)
+        ? { left: parsed.position.left, top: parsed.position.top }
+        : null,
+      hidden: parsed.hidden === true,
       equipped,
     };
   } catch (error) {
@@ -172,6 +179,9 @@ function renderMoss() {
   else companionCharacter.prepend(smallSvg);
   companionDock.dataset.look = companion.look;
   companionDock.dataset.accessory = companion.equipped.accessories || "";
+  companionDock.hidden = companion.hidden;
+  companionRestore.hidden = !companion.hidden;
+  applyDockPosition();
   companionNameLabel.textContent = companion.name;
   companionCharacter.setAttribute("aria-label", `${companion.name}, your garden companion. Click for a message.`);
   mossPreview.dataset.look = companion.look;
@@ -190,6 +200,25 @@ function renderMoss() {
     button.setAttribute("aria-pressed", String(active));
   });
   renderEquippedSummary();
+}
+
+function applyDockPosition() {
+  const position = companion.position;
+  if (!position || !Number.isFinite(position.left) || !Number.isFinite(position.top)) {
+    companionDock.style.removeProperty("left");
+    companionDock.style.removeProperty("top");
+    companionDock.style.removeProperty("right");
+    companionDock.style.removeProperty("bottom");
+    return;
+  }
+  const bounds = companionDock.getBoundingClientRect();
+  const left = Math.max(8, Math.min(window.innerWidth - bounds.width - 8, position.left));
+  const top = Math.max(8, Math.min(window.innerHeight - bounds.height - 8, position.top));
+  companionDock.style.left = `${left}px`;
+  companionDock.style.top = `${top}px`;
+  companionDock.style.right = "auto";
+  companionDock.style.bottom = "auto";
+  companion.position = { left, top };
 }
 
 function renderEquippedSummary() {
@@ -470,11 +499,116 @@ function handleForestMilestone(event) {
 }
 
 companionCharacter.addEventListener("click", () => {
+  if (wasDragged) {
+    wasDragged = false;
+    return;
+  }
   if (companionBubble.hidden) {
     setCompanionMessage(getGreeting(), "curious");
   } else {
     setCompanionMessage("You can choose one small next step, or pause for a moment. Both count.", "happy");
   }
+});
+
+let drag = null;
+let wasDragged = false;
+companionCharacter.addEventListener("pointerdown", (event) => {
+  if (event.button !== 0) return;
+  const rect = companionDock.getBoundingClientRect();
+  drag = {
+    pointerId: event.pointerId,
+    startX: event.clientX,
+    startY: event.clientY,
+    left: rect.left,
+    top: rect.top,
+    moved: false,
+  };
+  companionCharacter.setPointerCapture(event.pointerId);
+});
+
+companionCharacter.addEventListener("pointermove", (event) => {
+  if (!drag || drag.pointerId !== event.pointerId) return;
+  const deltaX = event.clientX - drag.startX;
+  const deltaY = event.clientY - drag.startY;
+  if (!drag.moved && Math.hypot(deltaX, deltaY) < 6) return;
+  drag.moved = true;
+  wasDragged = true;
+  companionDock.classList.add("is-dragging");
+  const width = companionDock.getBoundingClientRect().width;
+  const height = companionDock.getBoundingClientRect().height;
+  const left = Math.max(8, Math.min(window.innerWidth - width - 8, drag.left + deltaX));
+  const top = Math.max(8, Math.min(window.innerHeight - height - 8, drag.top + deltaY));
+  companion.position = { left, top };
+  companionDock.style.left = `${left}px`;
+  companionDock.style.top = `${top}px`;
+  companionDock.style.right = "auto";
+  companionDock.style.bottom = "auto";
+});
+
+function finishCompanionDrag(event) {
+  if (!drag || drag.pointerId !== event.pointerId) return;
+  const moved = drag.moved;
+  drag = null;
+  companionDock.classList.remove("is-dragging");
+  if (moved && !saveCompanion()) {
+    setCompanionMessage("I couldn’t save my new spot. I’ll stay here for this visit.", "curious");
+  }
+}
+
+companionCharacter.addEventListener("pointerup", finishCompanionDrag);
+companionCharacter.addEventListener("pointercancel", finishCompanionDrag);
+window.addEventListener("resize", applyDockPosition);
+
+companionRestore.addEventListener("click", () => {
+  companion = { ...companion, hidden: false };
+  if (!saveCompanion()) {
+    companion.hidden = true;
+    setCompanionMessage("I couldn’t bring Moss back just now. Please try again.", "curious");
+    return;
+  }
+  renderMoss();
+});
+
+document.querySelectorAll("[data-companion-action]").forEach((button) => {
+  button.addEventListener("click", () => {
+    const action = button.dataset.companionAction;
+    if (action === "hide") {
+      companion = { ...companion, hidden: true };
+      if (!saveCompanion()) {
+        companion.hidden = false;
+        setCompanionMessage("I couldn’t hide just now. Please try again.", "curious");
+        return;
+      }
+      renderMoss();
+      return;
+    }
+    if (action === "open") {
+      window.focus();
+      setCompanionMessage("I’m right here in your BloomList window.", "happy");
+      return;
+    }
+    const route = action === "tasks" ? "my-tasks"
+      : action === "focus" ? "focus-room"
+        : action === "goals" ? "yearly-goals"
+          : action === "reminders" ? "today"
+            : action === "settings" ? "my-companion"
+              : null;
+    if (!route) return;
+    window.location.hash = route;
+    window.setTimeout(() => {
+      if (action === "focus") {
+        document.querySelector("#focus-start")?.focus();
+      } else if (action === "reminders") {
+        document.querySelector("#today-reminders-title")?.scrollIntoView({
+          behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth",
+          block: "center",
+        });
+      } else if (action === "tasks") {
+        document.querySelector("#task-title")?.focus();
+      }
+    }, 60);
+    setCompanionMessage(action === "focus" ? "Your focus room is ready. Start when you feel settled." : "I’ll meet you there.", "happy");
+  });
 });
 
 document.querySelector("#companion-close").addEventListener("click", () => {

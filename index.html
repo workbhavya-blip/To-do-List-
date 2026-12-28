@@ -4,7 +4,11 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="theme-color" content="#e8eedb">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-title" content="BloomList">
     <title>BloomList — your kind accountability garden</title>
+    <link rel="manifest" href="/manifest.webmanifest">
+    <link rel="apple-touch-icon" href="/moss-app-icon.svg">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;500;600;700;800&family=Press+Start+2P&family=Silkscreen:wght@400;700&display=swap" rel="stylesheet">
@@ -18,6 +22,8 @@
     <link rel="stylesheet" href="auth.css?v=2">
     <link rel="stylesheet" href="pixel-theme.css?v=8">
     <script src="pixel-icons.js" defer></script>
+    <script src="push-config.js?v=1" defer></script>
+    <script src="pwa.js?v=1" defer></script>
     <script src="supabase-config.js?v=1" defer></script>
     <script src="auth-bootstrap.js?v=9" defer></script>
   </head>
@@ -89,6 +95,7 @@
           <button type="button" class="profile-button" id="profile-open">My profile</button>
           <button type="button" class="logout-button" id="logout-button">Log out</button>
         </div>
+        <button class="install-bloomlist-button" id="install-bloomlist" type="button" hidden>Install BloomList</button>
         <a class="fruit-counter" id="forest-fruit-counter" href="#fruit-shop" aria-label="0 fruits. Visit the fruit shop.">
           <span class="fruit-counter-icon" aria-hidden="true"><svg class="pixel-icon"><use href="pixel-art-icons.svg#berry"></use></svg></span>
           <span id="forest-fruit-balance">0</span>
@@ -115,6 +122,22 @@
           <span class="flower flower-three"><svg class="pixel-icon"><use href="pixel-art-icons.svg#flower"></use></svg></span>
           <span class="flower-center">today<br>is yours</span>
         </div>
+      </section>
+
+      <section class="tour-launcher" id="quick-start-guide" data-app-view="today" aria-labelledby="tour-launcher-title">
+        <span class="tour-launcher-icon" aria-hidden="true"><svg class="pixel-icon"><use href="pixel-art-icons.svg#frog"></use></svg></span>
+        <div class="tour-launcher-copy">
+          <p class="eyebrow">MOSS IS READY TO SHOW YOU AROUND</p>
+          <h2 id="tour-launcher-title">Take a guided garden tour</h2>
+          <p>Visit each part of BloomList together. You can skip the tour or go back at any time.</p>
+        </div>
+        <button class="tour-launcher-button" id="guided-tour-start" type="button">Explore with Moss</button>
+      </section>
+
+      <section class="profile-delete-section" aria-labelledby="profile-tutorial-title">
+        <h3 id="profile-tutorial-title">Moss’s garden tour</h3>
+        <p>Visit the BloomList sections again with Moss whenever you like.</p>
+        <button class="onboarding-tour-button" id="profile-replay-tour" type="button">Replay the tutorial</button>
       </section>
 
       <section class="dashboard" id="task-dashboard" aria-label="Today and task management">
@@ -299,16 +322,6 @@
           <ul class="today-task-list" id="today-deadline-list"></ul>
           <p class="today-empty-note" id="today-deadline-empty">No deadlines on the horizon. You have room to breathe.</p>
         </section>
-      </section>
-
-      <section class="tour-launcher" id="quick-start-guide" data-app-view="today" aria-labelledby="tour-launcher-title">
-        <span class="tour-launcher-icon" aria-hidden="true"><svg class="pixel-icon"><use href="pixel-art-icons.svg#frog"></use></svg></span>
-        <div class="tour-launcher-copy">
-          <p class="eyebrow">MOSS IS READY TO SHOW YOU AROUND</p>
-          <h2 id="tour-launcher-title">Take a guided garden tour</h2>
-          <p>Visit each part of BloomList together. You can skip the tour or go back at any time.</p>
-        </div>
-        <button class="tour-launcher-button" id="guided-tour-start" type="button">Explore with Moss</button>
       </section>
 
       <section class="forest-section" id="my-little-forest" data-app-view="my-forest" aria-labelledby="forest-title">
@@ -1019,6 +1032,15 @@
             <button type="submit">Save my look</button>
           </form>
         </details>
+        <nav class="companion-shortcuts" aria-label="Moss shortcuts">
+          <button type="button" data-companion-action="open">Open BloomList</button>
+          <button type="button" data-companion-action="tasks">View today’s tasks</button>
+          <button type="button" data-companion-action="focus">Start a focus session</button>
+          <button type="button" data-companion-action="goals">View yearly goals</button>
+          <button type="button" data-companion-action="reminders">View reminders</button>
+          <button type="button" data-companion-action="settings">Moss settings</button>
+          <button type="button" data-companion-action="hide">Hide Moss</button>
+        </nav>
       </section>
       <button class="companion-character" id="companion-character" type="button" aria-label="Your garden companion. Click for a message.">
         <svg viewBox="0 0 78 82" aria-hidden="true">
@@ -1038,6 +1060,7 @@
         <span class="companion-name" id="companion-name-label">Moss</span>
       </button>
     </aside>
+    <button class="companion-restore" id="companion-restore" type="button" hidden>Show Moss</button>
     <div class="toast" id="toast" role="status" aria-live="polite"></div>
     <dialog class="account-dialog" id="profile-dialog" aria-labelledby="profile-title">
       <button type="button" class="account-dialog-close" data-close-dialog="profile-dialog" aria-label="Close profile">×</button>
@@ -1062,6 +1085,60 @@
         <button class="auth-submit" type="submit">Save profile</button>
         <p id="profile-status" class="profile-status" role="status" aria-live="polite"></p>
       </form>
+      <section class="moss-reminder-settings" aria-labelledby="moss-reminder-title">
+        <h3 id="moss-reminder-title">Moss’s gentle reminders</h3>
+        <p>Choose the nudges that feel useful. Quiet days are always okay.</p>
+        <form id="moss-reminder-preferences-form" class="profile-form">
+          <label class="moss-setting-check"><input id="moss-reminders-enabled" type="checkbox"> Enable Moss reminders</label>
+          <fieldset>
+            <legend>Reminder categories</legend>
+            <label class="moss-setting-check"><input type="checkbox" data-moss-category="daily_task"> Daily tasks and deadlines</label>
+            <label class="moss-setting-check"><input type="checkbox" data-moss-category="yearly_goal"> Yearly goals and milestones</label>
+            <label class="moss-setting-check"><input type="checkbox" data-moss-category="focus"> Focus sessions and breaks</label>
+            <label class="moss-setting-check"><input type="checkbox" data-moss-category="encouragement"> Personal encouragement</label>
+          </fieldset>
+          <div class="moss-reminder-grid">
+            <label for="moss-reminder-time">Preferred reminder time</label>
+            <input id="moss-reminder-time" type="time" value="09:00" required>
+            <label for="moss-reminder-schedule">Schedule</label>
+            <select id="moss-reminder-schedule"><option value="daily">Daily</option><option value="weekly">Weekly</option></select>
+            <label for="moss-reminder-weekday" id="moss-weekday-label" hidden>Day of week</label>
+            <select id="moss-reminder-weekday" hidden>
+              <option value="1">Monday</option><option value="2">Tuesday</option><option value="3">Wednesday</option>
+              <option value="4">Thursday</option><option value="5">Friday</option><option value="6">Saturday</option><option value="0">Sunday</option>
+            </select>
+            <label for="moss-quiet-start">Quiet hours start</label>
+            <input id="moss-quiet-start" type="time">
+            <label for="moss-quiet-end">Quiet hours end</label>
+            <input id="moss-quiet-end" type="time">
+            <label for="moss-reminder-frequency">Maximum reminders per day</label>
+            <select id="moss-reminder-frequency"><option value="1">1</option><option value="2">2</option><option value="3" selected>3</option><option value="4">4</option><option value="6">6</option></select>
+          </div>
+          <label class="moss-setting-check"><input id="moss-desktop-notifications" type="checkbox"> Allow desktop notifications</label>
+          <button class="auth-submit" id="moss-save-reminder-preferences" type="submit">Save reminder settings</button>
+          <button class="onboarding-tour-button" id="moss-enable-push" type="button">Enable background notifications</button>
+          <p class="profile-status" id="moss-reminder-status" role="status" aria-live="polite"></p>
+        </form>
+        <form id="moss-scheduled-reminder-form" class="profile-form">
+          <h4>Add a reminder</h4>
+          <label for="moss-new-reminder-title">Reminder</label>
+          <input id="moss-new-reminder-title" maxlength="160" required placeholder="One tiny step toward your goal">
+          <label for="moss-new-reminder-category">Category</label>
+          <select id="moss-new-reminder-category">
+            <option value="daily_task">Daily task</option><option value="yearly_goal">Yearly goal</option>
+            <option value="focus">Focus or break</option><option value="encouragement">Encouragement</option>
+          </select>
+          <label for="moss-new-reminder-at">Date and time</label>
+          <input id="moss-new-reminder-at" type="datetime-local" required>
+          <label for="moss-new-reminder-repeat">Repeat</label>
+          <select id="moss-new-reminder-repeat"><option value="none">One time</option><option value="daily">Daily</option><option value="weekly">Weekly</option><option value="custom">Every set number of days</option></select>
+          <label for="moss-new-reminder-interval" id="moss-repeat-interval-label" hidden>Repeat every (days)</label>
+          <input id="moss-new-reminder-interval" type="number" min="1" max="365" value="2" hidden>
+          <button class="auth-submit" type="submit">Save reminder</button>
+        </form>
+        <p id="moss-reminder-list-empty" class="profile-status">No personal reminders yet. Add one whenever it would help.</p>
+        <div id="moss-reminder-list" class="moss-reminder-list" aria-live="polite"></div>
+      </section>
       <form id="profile-password-form" class="profile-form">
         <h3>Change password</h3>
         <label for="profile-current-password">Current password</label>
@@ -1088,7 +1165,7 @@
       <p>Moss is happy you’re here. Add a task, then mark it complete to help your tree grow. Every five completed tasks brings a new tree to your forest.</p>
       <p>Your garden starts with a little forest, a pink background, and two free Moss outfits. There’s no rush—your progress will be here when you return.</p>
       <button class="auth-submit" id="onboarding-done" type="button">Let’s grow</button>
-      <button class="onboarding-tour-button" id="onboarding-tour-start" type="button">Take a guided tour with Moss</button>
+      <button class="onboarding-tour-button" id="onboarding-tour-start" type="button">Skip the tour for now</button>
       <p class="profile-status" id="onboarding-status" role="status" aria-live="polite"></p>
     </dialog>
     </div>
@@ -1109,6 +1186,7 @@
         </div>
         <div class="guided-tour-controls">
           <button class="guided-tour-back" id="guided-tour-back" type="button">Back</button>
+          <button class="guided-tour-pause" id="guided-tour-pause" type="button">Pause</button>
           <button class="guided-tour-next" id="guided-tour-next" type="button">Next</button>
         </div>
         <button class="guided-tour-skip" id="guided-tour-skip" type="button">Skip tour</button>

@@ -105,6 +105,7 @@
   const progress = document.querySelector("#guided-tour-progress");
   const progressFill = document.querySelector("#guided-tour-progress-fill");
   const backButton = document.querySelector("#guided-tour-back");
+  const pauseButton = document.querySelector("#guided-tour-pause");
   const nextButton = document.querySelector("#guided-tour-next");
   const closeButton = document.querySelector("#guided-tour-close");
   const skipButton = document.querySelector("#guided-tour-skip");
@@ -129,6 +130,7 @@
   let currentStep = 0;
   let running = false;
   let moving = false;
+  let paused = false;
   let tourFailed = false;
   let originalRoute = "";
   let originalScroll = 0;
@@ -257,10 +259,21 @@
     }
   }
 
-  async function endTour() {
+  async function endTour(completed = false) {
     if (!running) return;
+    try {
+      await window.BloomListAuth.saveGuidedTourStatus(completed);
+    } catch (error) {
+      console.error("Could not save Moss's guided-tour status.", error);
+      const status = document.querySelector("#auth-sync-status");
+      status.textContent = "Moss couldn’t save your tutorial status. You can replay the tour from My profile.";
+      status.hidden = false;
+    }
     running = false;
+    paused = false;
     layer.hidden = true;
+    layer.classList.remove("is-paused");
+    pauseButton.textContent = "Pause";
     app.inert = originalInert;
     document.body.classList.remove("guided-tour-active");
     navLinks.forEach((link) => link.classList.remove("guided-tour-nav-highlight"));
@@ -276,9 +289,9 @@
   }
 
   async function moveNext() {
-    if (moving) return;
+    if (moving || paused) return;
     if (tourFailed || currentStep === steps.length - 1) {
-      await endTour();
+      await endTour(!tourFailed);
       return;
     }
     try {
@@ -293,7 +306,7 @@
   }
 
   async function moveBack() {
-    if (moving || currentStep === 0) return;
+    if (moving || paused || currentStep === 0) return;
     try {
       await showStep(currentStep - 1);
     } catch (error) {
@@ -305,6 +318,7 @@
   async function startTour() {
     if (running) return;
     running = true;
+    paused = false;
     moving = false;
     tourFailed = false;
     currentStep = 0;
@@ -314,6 +328,8 @@
     app.inert = true;
     document.body.classList.add("guided-tour-active");
     layer.hidden = false;
+    layer.classList.remove("is-paused");
+    pauseButton.textContent = "Pause";
     stepCount.textContent = `1 / ${steps.length}`;
     nextButton.textContent = "Next";
     try {
@@ -333,6 +349,14 @@
   startButton.addEventListener("click", startTour);
   nextButton.addEventListener("click", moveNext);
   backButton.addEventListener("click", moveBack);
+  pauseButton.addEventListener("click", () => {
+    if (!running || moving) return;
+    paused = !paused;
+    layer.classList.toggle("is-paused", paused);
+    pauseButton.textContent = paused ? "Continue" : "Pause";
+    nextButton.disabled = paused;
+    backButton.disabled = paused || currentStep === 0;
+  });
   closeButton.addEventListener("click", endTour);
   skipButton.addEventListener("click", endTour);
   window.addEventListener("keydown", (event) => {

@@ -70,7 +70,7 @@
       .from("profiles")
       .update(patch)
       .eq("id", user.id)
-      .select("id,display_name,avatar_path,preferences,onboarding_completed_at,legacy_import_status")
+      .select("id,display_name,avatar_path,preferences,onboarding_completed_at,guided_tour_completed_at,guided_tour_skipped_at,legacy_import_status")
       .single();
     if (error) throw error;
     account.setProfile(data);
@@ -239,11 +239,11 @@
     }
   });
 
-  let startTourAfterOnboarding = false;
+  let skipTourAfterOnboarding = false;
   const onboardingDoneButton = document.querySelector("#onboarding-done");
   const onboardingTourButton = document.querySelector("#onboarding-tour-start");
   onboardingTourButton.addEventListener("click", () => {
-    startTourAfterOnboarding = true;
+    skipTourAfterOnboarding = true;
     onboardingTourButton.disabled = true;
     onboardingDoneButton.click();
   });
@@ -255,20 +255,30 @@
     try {
       const profile = await updateProfile({ onboarding_completed_at: new Date().toISOString() });
       if (profile.onboarding_completed_at) {
+        if (skipTourAfterOnboarding && !profile.guided_tour_completed_at) {
+          await account.saveGuidedTourStatus(false);
+        }
         document.querySelector("#onboarding-dialog").close();
-        if (startTourAfterOnboarding) window.BloomListTour.start();
-        startTourAfterOnboarding = false;
-      } else {
-        startTourAfterOnboarding = false;
+        if (!skipTourAfterOnboarding &&
+            !profile.guided_tour_completed_at &&
+            !profile.guided_tour_skipped_at) {
+          window.BloomListTour.start();
+        }
+        skipTourAfterOnboarding = false;
       }
     } catch (error) {
       console.error("Could not save BloomList onboarding progress.", error);
       status.textContent = "We couldn’t save that just now. You can try again.";
-      startTourAfterOnboarding = false;
+      skipTourAfterOnboarding = false;
     } finally {
       button.disabled = false;
       onboardingTourButton.disabled = false;
     }
+  });
+
+  document.querySelector("#profile-replay-tour").addEventListener("click", () => {
+    dialog.close();
+    window.BloomListTour.start();
   });
 
   void renderProfile().catch((error) => {

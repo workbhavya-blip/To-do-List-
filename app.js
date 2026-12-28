@@ -226,21 +226,32 @@ function dueLabel(dueAt, now = Date.now()) {
   return `${prefix}${formatDue(dueAt)}`;
 }
 
-function notifyTimer(task, title, body) {
-  showToast(`${title} · ${body}`);
+async function showDesktopNotification(title, options) {
   if (!("Notification" in window) || Notification.permission !== "granted") return;
+  if (window.BloomListMossReminders?.desktopNotificationsAllowed() === false) return;
   try {
-    const notification = new Notification(title, {
-      body,
-      tag: `timer-${task.id}-${title}`,
-    });
+    if ("serviceWorker" in navigator) {
+      const registration = await navigator.serviceWorker.ready;
+      await registration.showNotification(title, options);
+      return;
+    }
+    const notification = new Notification(title, options);
     notification.onclick = () => {
       window.focus();
       notification.close();
     };
   } catch (error) {
-    console.error("Could not display timer notification.", error);
+    console.error("Could not display a BloomList notification.", error);
   }
+}
+
+function notifyTimer(task, title, body) {
+  showToast(`${title} · ${body}`);
+  void showDesktopNotification(title, {
+    body,
+    tag: `timer-${task.id}-${title}`,
+    data: { url: "/#focus-room" },
+  });
 }
 
 function snapshotRunningTimer(task, now = Date.now()) {
@@ -1540,16 +1551,12 @@ function deleteTask(id) {
 }
 
 function notifyForTask(task) {
-  if (!("Notification" in window) || Notification.permission !== "granted") return;
-  const notification = new Notification("A little nudge from your list", {
-    body: `Still on your list: ${task.title}`,
+  void showDesktopNotification("Psst! A little task is waiting.", {
+    body: `Whenever you feel ready: ${task.title}`,
     tag: `task-${task.id}`,
-    renotify: true,
+    renotify: false,
+    data: { url: "/#my-tasks" },
   });
-  notification.onclick = () => {
-    window.focus();
-    notification.close();
-  };
 }
 
 async function enableReminders() {
@@ -1576,7 +1583,9 @@ async function enableReminders() {
 }
 
 function checkReminders() {
-  if (!settings.remindersEnabled || Notification.permission !== "granted") return;
+  if (!settings.remindersEnabled ||
+      Notification.permission !== "granted" ||
+      window.BloomListMossReminders?.desktopNotificationsAllowed() === false) return;
   const now = Date.now();
   const intervalMs = settings.reminderMinutes * 60 * 1000;
   let changed = false;

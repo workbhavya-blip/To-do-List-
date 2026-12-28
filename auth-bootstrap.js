@@ -218,7 +218,7 @@
   async function getProfile(userId) {
     const { data, error } = await supabaseClient
       .from("profiles")
-      .select("id,display_name,avatar_path,preferences,onboarding_completed_at,legacy_import_status")
+      .select("id,display_name,avatar_path,preferences,onboarding_completed_at,guided_tour_completed_at,guided_tour_skipped_at,legacy_import_status")
       .eq("id", userId)
       .single();
     if (error) throw error;
@@ -244,7 +244,7 @@
       .from("profiles")
       .update({ legacy_import_status: status })
       .eq("id", userId)
-      .select("id,display_name,avatar_path,preferences,onboarding_completed_at,legacy_import_status")
+      .select("id,display_name,avatar_path,preferences,onboarding_completed_at,guided_tour_completed_at,guided_tour_skipped_at,legacy_import_status")
       .single();
     if (error) throw error;
     activeProfile = data;
@@ -385,6 +385,22 @@
       getProfile: () => activeProfile,
       recordDailyLogin: () => recordDailyLogin(activeUser?.id),
       setProfile: (profile) => { activeProfile = profile; },
+      async saveGuidedTourStatus(completed) {
+        const user = activeUser;
+        if (!user?.id) throw new Error("Sign in to save your Moss tutorial progress.");
+        const timestamp = new Date().toISOString();
+        const update = completed
+          ? { guided_tour_completed_at: timestamp, guided_tour_skipped_at: null }
+          : { guided_tour_skipped_at: timestamp };
+        const { data, error } = await supabaseClient.from("profiles")
+          .update(update)
+          .eq("id", user.id)
+          .select("id,display_name,avatar_path,preferences,onboarding_completed_at,guided_tour_completed_at,guided_tour_skipped_at,legacy_import_status")
+          .single();
+        if (error) throw error;
+        activeProfile = data;
+        return data;
+      },
       shouldReduceMotion: () => activeProfile?.preferences?.reduceMotion === true ||
         window.matchMedia("(prefers-reduced-motion: reduce)").matches,
       clearLocalAccountData() {
@@ -436,8 +452,9 @@
     await loadFeatureScript("app.js?v=5");
     await loadFeatureScript("profile.js?v=3");
     await loadFeatureScript("motivation-vault.js?v=1");
-    await loadFeatureScript("guided-tour.js?v=5");
+    await loadFeatureScript("guided-tour.js?v=6");
     await loadFeatureScript("daily-calendar.js?v=4");
+    await loadFeatureScript("moss-reminders.js?v=1");
 
     appStarted = true;
     app.hidden = false;
@@ -446,6 +463,8 @@
     authSignOut.hidden = true;
     if (!profile.onboarding_completed_at) {
       document.querySelector("#onboarding-dialog").showModal();
+    } else if (!profile.guided_tour_completed_at && !profile.guided_tour_skipped_at) {
+      window.setTimeout(() => window.BloomListTour.start(), 0);
     }
   }
 

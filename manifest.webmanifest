@@ -1,0 +1,19 @@
+{
+  "id": "/",
+  "name": "BloomList — Grow as You Go",
+  "short_name": "BloomList",
+  "description": "A gentle productivity garden with Moss.",
+  "start_url": "/#today",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#fffaf2",
+  "theme_color": "#e8eedb",
+  "icons": [
+    {
+      "src": "/moss-app-icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

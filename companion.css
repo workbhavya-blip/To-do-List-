@@ -547,3 +547,80 @@ body.forest-motion-off .moss-preview-avatar svg * { animation: none !important; 
   .moss-svg .moss-accessory-art, .moss-svg .moss-shoes-art { animation: none; }
   .moss-preview-avatar svg, .moss-preview-avatar svg * { animation: none !important; }
 }
+
+.companion-dock[hidden],
+.companion-restore[hidden] { display: none; }
+.companion-shortcuts {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 5px;
+  margin-top: 9px;
+  border-top: 1px solid #f5e8ed;
+  padding-top: 9px;
+}
+.companion-shortcuts button {
+  min-height: 31px;
+  border: 1px solid #ecdce3;
+  border-radius: 7px;
+  padding: 5px 7px;
+  color: #76596a;
+  background: #fff9fb;
+  font: 700 9px/1.3 var(--font-body);
+  text-align: left;
+  cursor: pointer;
+}
+.companion-shortcuts button:hover,
+.companion-shortcuts button:focus-visible { border-color: #cf9db1; background: #fff0f5; }
+.companion-character { touch-action: none; user-select: none; }
+.companion-dock.is-dragging .companion-character { cursor: grabbing; }
+.companion-restore {
+  position: fixed;
+  right: 12px;
+  bottom: 12px;
+  z-index: 20;
+  border: 1px solid #d5adc0;
+  border-radius: 999px;
+  padding: 8px 12px;
+  color: #76596a;
+  background: #fff9fb;
+  box-shadow: 0 5px 18px rgba(103,59,80,.16);
+  font: 800 11px var(--font-body);
+  cursor: pointer;
+}
+.install-bloomlist-button {
+  border: 1px solid #bdcda9;
+  border-radius: 8px;
+  padding: 8px 10px;
+  color: #516c4e;
+  background: #f5f8ee;
+  font: 800 11px var(--font-body);
+  cursor: pointer;
+}
+.install-bloomlist-button[hidden] { display: none; }
+.moss-reminder-settings {
+  display: grid;
+  gap: 10px;
+  margin: 18px 0;
+  border: 1px solid #e8d9c8;
+  border-radius: 12px;
+  padding: 14px;
+  background: #fffaf1;
+}
+.moss-reminder-settings h3,
+.moss-reminder-settings h4 { margin: 0; color: #715943; }
+.moss-reminder-settings > p { margin: 0; color: #897b6d; font-size: 12px; }
+.moss-reminder-settings fieldset { display: grid; gap: 7px; }
+.moss-setting-check { display: flex; align-items: center; gap: 7px; }
+.moss-reminder-grid { display: grid; grid-template-columns: minmax(130px, 1fr) minmax(130px, 1fr); align-items: center; gap: 7px 10px; }
+.moss-reminder-list { display: grid; gap: 8px; }
+.moss-reminder-card { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 5px 10px; border: 1px solid #eee0d5; border-radius: 9px; padding: 9px; background: #fff; }
+.moss-reminder-card strong { color: #705944; font-size: 12px; }
+.moss-reminder-card time { color: #978574; font-size: 10px; }
+.moss-reminder-card-actions { display: flex; flex-wrap: wrap; gap: 5px; grid-column: 1 / -1; }
+.moss-reminder-card-actions button { border: 1px solid #dfd1c1; border-radius: 6px; padding: 5px 8px; color: #725d4b; background: #fffaf3; font: 700 10px var(--font-body); cursor: pointer; }
+.moss-reminder-card-actions button:hover { background: #f7eedf; }
+
+@media (max-width: 520px) {
+  .moss-reminder-grid { grid-template-columns: 1fr; }
+  .companion-shortcuts button { font-size: 8px; }
+}

@@ -1,0 +1,166 @@
+@media (hover: hover) and (pointer: fine) {
+  body.has-butterfly-cursor,
+  body.has-butterfly-cursor button,
+  body.has-butterfly-cursor a,
+  body.has-butterfly-cursor [role="button"],
+  body.has-butterfly-cursor summary {
+    cursor: none;
+  }
+
+  body.has-butterfly-cursor input,
+  body.has-butterfly-cursor textarea,
+  body.has-butterfly-cursor select,
+  body.has-butterfly-cursor [contenteditable="true"] {
+    cursor: text;
+  }
+
+  body.has-butterfly-cursor select,
+  body.has-butterfly-cursor input[type="checkbox"],
+  body.has-butterfly-cursor input[type="radio"],
+  body.has-butterfly-cursor input[type="range"],
+  body.has-butterfly-cursor input[type="color"],
+  body.has-butterfly-cursor input[type="file"],
+  body.has-butterfly-cursor input[type="date"],
+  body.has-butterfly-cursor input[type="time"],
+  body.has-butterfly-cursor input[type="datetime-local"] {
+    cursor: pointer;
+  }
+}
+
+.butterfly-cursor-layer {
+  position: fixed;
+  inset: 0;
+  z-index: 99999;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.butterfly-cursor {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 24px;
+  height: 24px;
+  margin-left: -4px;
+  margin-top: -4px;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.18s ease, transform 0.12s ease-out;
+  will-change: transform;
+}
+
+.butterfly-cursor.is-visible {
+  opacity: 1;
+}
+
+.butterfly-cursor.is-hidden-native {
+  opacity: 0;
+}
+
+.butterfly-cursor svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  filter: drop-shadow(0 2px 4px rgba(109, 78, 122, 0.22));
+}
+
+.butterfly-wing-left {
+  transform-box: fill-box;
+  transform-origin: 100% 50%;
+  animation: butterfly-flutter-left 0.42s ease-in-out infinite alternate;
+}
+
+.butterfly-wing-right {
+  transform-box: fill-box;
+  transform-origin: 0% 50%;
+  animation: butterfly-flutter-right 0.42s ease-in-out infinite alternate;
+}
+
+.butterfly-cursor.is-hovering svg {
+  transform: scale(1.16) rotate(-6deg);
+  transition: transform 0.18s ease-out;
+}
+
+.butterfly-cursor.is-hovering .butterfly-wing-left,
+.butterfly-cursor.is-hovering .butterfly-wing-right {
+  animation-duration: 0.28s;
+}
+
+.butterfly-cursor.is-clicking .butterfly-wing-left,
+.butterfly-cursor.is-clicking .butterfly-wing-right {
+  animation-duration: 0.14s;
+}
+
+.butterfly-particle {
+  position: fixed;
+  top: 0;
+  left: 0;
+  pointer-events: none;
+  will-change: transform, opacity;
+}
+
+.butterfly-sparkle {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  animation: butterfly-sparkle-pop 0.55s ease-out forwards;
+}
+
+.butterfly-petal {
+  width: 8px;
+  height: 5px;
+  border-radius: 80% 20% 80% 20%;
+  animation: butterfly-petal-fall 1.15s ease-out forwards;
+}
+
+@keyframes butterfly-flutter-left {
+  0% { transform: scaleX(1) rotate(0deg); }
+  100% { transform: scaleX(0.55) rotate(-8deg); }
+}
+
+@keyframes butterfly-flutter-right {
+  0% { transform: scaleX(1) rotate(0deg); }
+  100% { transform: scaleX(0.55) rotate(8deg); }
+}
+
+@keyframes butterfly-sparkle-pop {
+  0% {
+    opacity: 1;
+    transform: translate(0, 0) scale(0.7);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(var(--dx, 0px), var(--dy, -14px)) scale(1.25);
+  }
+}
+
+@keyframes butterfly-petal-fall {
+  0% {
+    opacity: 0.9;
+    transform: translate(0, 0) rotate(0deg) scale(0.9);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(var(--dx, 8px), var(--dy, 22px)) rotate(var(--rot, 110deg)) scale(0.55);
+  }
+}
+
+@media (hover: none), (pointer: coarse) {
+  .butterfly-cursor-layer { display: none !important; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .butterfly-wing-left,
+  .butterfly-wing-right {
+    animation: none !important;
+  }
+  .butterfly-particle {
+    display: none !important;
+  }
+}
+
+.user-reduced-motion .butterfly-wing-left,
+.user-reduced-motion .butterfly-wing-right {
+  animation: none !important;
+}

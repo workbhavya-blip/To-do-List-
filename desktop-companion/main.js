@@ -297,7 +297,7 @@ async function pollSupabaseReminders() {
   }
 
   try {
-    const [prefsRes, mossRemRes, goalRemRes, goalsRes, tasksRes] = await Promise.all([
+    const [prefsRes, mossRemRes, goalRemRes, goalsRes, tasksRes, companionRes] = await Promise.all([
       client
         .from("moss_reminder_preferences")
         .select("reminders_enabled,quiet_start,quiet_end,max_per_day,desktop_notifications_enabled")
@@ -331,7 +331,23 @@ async function pollSupabaseReminders() {
         .eq("user_id", user.id)
         .eq("state_key", "get-it-done.tasks.v1")
         .maybeSingle(),
+      client
+        .from("bloomlist_user_state")
+        .select("state_value")
+        .eq("user_id", user.id)
+        .eq("state_key", "bloomlist.companion.v1")
+        .maybeSingle(),
     ]);
+
+    const remoteCompanion = companionRes.data?.state_value;
+    if (remoteCompanion && typeof remoteCompanion === "object") {
+      if (typeof remoteCompanion.name === "string" && remoteCompanion.name.trim()) {
+        state.name = remoteCompanion.name.trim().slice(0, 16);
+      }
+      if (["sage", "rose", "lavender"].includes(remoteCompanion.look)) {
+        state.look = remoteCompanion.look;
+      }
+    }
 
     if (prefsRes.data) {
       if (prefsRes.data.quiet_start && !state.quietStart) state.quietStart = prefsRes.data.quiet_start.slice(0, 5);
@@ -519,6 +535,29 @@ ipcMain.handle("moss:update-settings", async (_event, patch) => {
   }
   if (typeof patch.openAtLogin === "boolean") {
     app.setLoginItemSettings({ openAtLogin: patch.openAtLogin });
+  }
+  if (patch.look && state.userEmail) {
+    try {
+      const client = getSupabase();
+      const { data: sessionData } = await client.auth.getSession();
+      const userId = sessionData?.session?.user?.id;
+      if (userId) {
+        const { data: existing } = await client
+          .from("bloomlist_user_state")
+          .select("state_value")
+          .eq("user_id", userId)
+          .eq("state_key", "bloomlist.companion.v1")
+          .maybeSingle();
+        const nextCompanion = { ...(existing?.state_value || {}), look: patch.look, name: state.name };
+        await client.rpc("save_own_bloomlist_state", {
+          p_user_id: userId,
+          p_key: "bloomlist.companion.v1",
+          p_value: nextCompanion,
+        });
+      }
+    } catch (error) {
+      console.error("Could not sync companion look to Supabase:", error);
+    }
   }
   saveState();
   broadcastState();

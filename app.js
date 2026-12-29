@@ -917,6 +917,19 @@ function render() {
     reorderMenu.append(moveUp, moveDown);
     reorderOptions.append(dragHandle, reorderMenu);
 
+    const startFocusButton = document.createElement("button");
+    startFocusButton.className = "start-focus-button";
+    startFocusButton.type = "button";
+    startFocusButton.textContent = "Start Focus";
+    startFocusButton.setAttribute("aria-label", `Start focus session for ${task.title}`);
+    startFocusButton.addEventListener("click", () => {
+      if (window.BloomListFocus?.startTaskFocus) {
+        window.BloomListFocus.startTaskFocus(task);
+      } else {
+        window.location.hash = "focus-room";
+      }
+    });
+
     const timerButton = document.createElement("button");
     timerButton.className = `timer-toggle${timerPanelTaskId === task.id ? " is-open" : ""}`;
     timerButton.type = "button";
@@ -946,7 +959,7 @@ function render() {
     remove.setAttribute("aria-label", `Delete ${task.title}`);
     remove.addEventListener("click", () => deleteTask(task.id));
 
-    rowActions.append(reorderOptions, timerButton, breakdownButton, remove);
+    rowActions.append(reorderOptions, startFocusButton, timerButton, breakdownButton, remove);
     const row = document.createElement("div");
     row.className = `task-row${task.completed ? " is-done" : ""}`;
     row.append(checkbox, copy, rowActions);
@@ -1601,6 +1614,63 @@ function checkReminders() {
   if (changed) saveTasks();
 }
 
+const taskFocusApps = new Set(["Instagram", "Netflix"]);
+const taskFocusAppChips = document.querySelector("#task-focus-app-chips");
+if (taskFocusAppChips) {
+  const appOptions = window.BloomListFocus?.getDefaultApps?.() || [
+    "Instagram", "Netflix", "YouTube", "Facebook", "TikTok", "Snapchat", "Reddit", "Mobile games",
+  ];
+  appOptions.forEach((appName) => {
+    const chip = document.createElement("button");
+    chip.type = "button";
+    const selected = taskFocusApps.has(appName);
+    chip.className = `focus-app-chip${selected ? " is-selected" : ""}`;
+    chip.textContent = appName;
+    chip.setAttribute("aria-pressed", String(selected));
+    chip.addEventListener("click", () => {
+      if (taskFocusApps.has(appName)) taskFocusApps.delete(appName);
+      else taskFocusApps.add(appName);
+      const active = taskFocusApps.has(appName);
+      chip.classList.toggle("is-selected", active);
+      chip.setAttribute("aria-pressed", String(active));
+    });
+    taskFocusAppChips.append(chip);
+  });
+}
+
+async function syncTaskFocusConfig(task) {
+  const auth = window.BloomListAuth;
+  const user = auth?.getUser?.();
+  if (!auth?.client || !user?.id || !task.focusConfig) return;
+  try {
+    await auth.client.from("focus_task_configs").upsert({
+      user_id: user.id,
+      task_id: task.id,
+      estimated_completion_min: task.focusConfig.estimatedCompletionMin || null,
+      focus_duration_min: task.focusConfig.focusDurationMin,
+      break_duration_min: task.focusConfig.breakDurationMin,
+      distracting_apps: task.focusConfig.distractingApps || [],
+      deadline_at: task.dueAt || null,
+    }, { onConflict: "user_id,task_id" });
+  } catch {
+    // Local task sync via bloomlist_user_state remains active.
+  }
+}
+
+document.addEventListener("bloomlist:complete-task-request", (event) => {
+  const taskId = event.detail?.taskId;
+  if (!taskId) return;
+  const target = tasks.find((entry) => entry.id === taskId);
+  if (target && !target.completed) {
+    target.completed = true;
+    saveTasks();
+    render();
+    document.dispatchEvent(new CustomEvent("notify:task-completed", {
+      detail: { taskId: target.id, title: target.title },
+    }));
+  }
+});
+
 form.addEventListener("submit", (event) => {
   event.preventDefault();
   const title = titleInput.value.trim();
@@ -1609,6 +1679,18 @@ form.addEventListener("submit", (event) => {
     return;
   }
   const startBreakdown = event.submitter?.value === "breakdown";
+  const estInput = document.querySelector("#task-est-minutes");
+  const focusMinInput = document.querySelector("#task-focus-minutes");
+  const breakMinInput = document.querySelector("#task-break-minutes");
+  const estMin = estInput && Number(estInput.value) > 0 ? Math.min(720, Math.round(Number(estInput.value))) : null;
+  const focusDurationMin = focusMinInput ? Math.max(1, Math.min(180, Number(focusMinInput.value) || 25)) : 25;
+  const breakDurationMin = breakMinInput ? Math.max(1, Math.min(180, Number(breakMinInput.value) || 5)) : 5;
+  const focusConfig = {
+    estimatedCompletionMin: estMin,
+    focusDurationMin,
+    breakDurationMin,
+    distractingApps: [...taskFocusApps],
+  };
   const task = {
     id: crypto.randomUUID(),
     title,
@@ -1618,16 +1700,18 @@ form.addEventListener("submit", (event) => {
     isRoutine: routineInput.checked,
     completed: false,
     subtasks: [],
-    estimatedDurationMs: null,
+    estimatedDurationMs: estMin ? estMin * MINUTE_MS : null,
     elapsedDurationMs: 0,
     timerStartedAt: null,
     timerStatus: "idle",
     timerNotices: { halfway: false, fiveMinutes: false, expired: false },
     actualDurationMs: null,
+    focusConfig,
     createdAt: new Date().toISOString(),
     lastRemindedAt: null,
   };
   tasks.unshift(task);
+  void syncTaskFocusConfig(task);
   if (startBreakdown) {
     activeFilter = "all";
     expandedTaskId = task.id;

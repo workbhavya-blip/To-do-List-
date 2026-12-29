@@ -1,4 +1,4 @@
-const CACHE_NAME = "bloomlist-shell-v1";
+const CACHE_NAME = "bloomlist-shell-v3";
 const APP_SHELL = [
   "/",
   "/index.html",
@@ -7,15 +7,15 @@ const APP_SHELL = [
   "/garden.css",
   "/companion.css?v=2",
   "/navigation.css?v=5",
-  "/focus.css?v=2",
+  "/focus.css?v=3",
   "/achievements.css?v=2",
   "/auth.css?v=2",
-  "/pixel-theme.css?v=8",
+  "/pixel-theme.css?v=9",
   "/pixel-icons.js",
   "/push-config.js?v=1",
   "/pwa.js?v=1",
   "/supabase-config.js?v=1",
-  "/auth-bootstrap.js?v=9",
+  "/auth-bootstrap.js?v=11",
   "/app.js",
   "/navigation.js",
   "/guided-tour.js",

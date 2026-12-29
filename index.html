@@ -17,16 +17,16 @@
     <link rel="stylesheet" href="garden.css">
     <link rel="stylesheet" href="companion.css?v=2">
     <link rel="stylesheet" href="navigation.css?v=5">
-    <link rel="stylesheet" href="focus.css?v=2">
+    <link rel="stylesheet" href="focus.css?v=3">
     <link rel="stylesheet" href="achievements.css?v=2">
     <link rel="stylesheet" href="auth.css?v=2">
-    <link rel="stylesheet" href="pixel-theme.css?v=8">
+    <link rel="stylesheet" href="pixel-theme.css?v=9">
     <link rel="stylesheet" href="butterfly-cursor.css?v=1">
     <script src="pixel-icons.js" defer></script>
     <script src="push-config.js?v=1" defer></script>
     <script src="pwa.js?v=1" defer></script>
     <script src="supabase-config.js?v=1" defer></script>
-    <script src="auth-bootstrap.js?v=9" defer></script>
+    <script src="auth-bootstrap.js?v=11" defer></script>
     <script src="butterfly-cursor.js?v=1" defer></script>
   </head>
   <body>
@@ -194,6 +194,35 @@
               <button type="submit" class="add-button"><span aria-hidden="true">＋</span> Add task</button>
               <button type="submit" class="add-breakdown-button" name="action" value="breakdown">Add &amp; break it down</button>
             </div>
+            <details class="task-focus-setup" id="task-focus-setup">
+              <summary>Assign Focus Clock (optional)</summary>
+              <div class="task-focus-fields">
+                <label>Estimated time (min)
+                  <input id="task-est-minutes" name="estimatedMinutes" type="number" min="1" max="720" placeholder="e.g. 60">
+                </label>
+                <label>Focus session (min)
+                  <select id="task-focus-minutes" name="focusMinutes">
+                    <option value="25" selected>25 min</option>
+                    <option value="45">45 min</option>
+                    <option value="50">50 min</option>
+                    <option value="15">15 min</option>
+                    <option value="5">5 min</option>
+                  </select>
+                </label>
+                <label>Break duration (min)
+                  <select id="task-break-minutes" name="breakMinutes">
+                    <option value="5" selected>5 min</option>
+                    <option value="10">10 min</option>
+                    <option value="15">15 min</option>
+                    <option value="20">20 min</option>
+                  </select>
+                </label>
+              </div>
+              <div class="task-focus-apps-picker" id="task-focus-apps-picker" role="group" aria-label="Select distracting apps for this task">
+                <span class="task-focus-apps-label">Distracting apps to pause (Android preview / web reminder):</span>
+                <div class="task-focus-app-chips" id="task-focus-app-chips"></div>
+              </div>
+            </details>
           </form>
 
           <div class="list-tools">
@@ -416,46 +445,121 @@
           <p>Choose a little focus time. Pausing or changing your mind is always okay.</p>
         </header>
         <div class="focus-layout">
-          <section class="focus-timer-card" aria-label="Focus timer">
+          <section class="focus-timer-card" id="focus-timer-card" aria-label="Focus timer">
+            <div class="focus-mode-badge" id="focus-mode-badge" data-state="idle">READY TO GROW</div>
+            <div class="focus-active-task" id="focus-active-task" hidden>
+              <div>
+                <p class="eyebrow">WORKING ON</p>
+                <strong id="focus-active-task-title"></strong>
+                <span class="focus-active-task-meta" id="focus-active-task-meta"></span>
+              </div>
+              <div class="focus-active-task-actions">
+                <button type="button" class="focus-secondary" id="focus-complete-task">Mark done</button>
+                <button type="button" class="focus-text-btn" id="focus-clear-task" aria-label="Unlink task">Clear</button>
+              </div>
+            </div>
             <div class="focus-mode-tabs" role="group" aria-label="Timer mode">
               <button type="button" class="focus-mode-button is-active" data-focus-mode="focus" aria-pressed="true">Focus</button>
               <button type="button" class="focus-mode-button" data-focus-mode="break" aria-pressed="false">Gentle break</button>
+            </div>
+            <div class="focus-ratio-row" role="group" aria-label="Focus to break ratio presets">
+              <button type="button" class="focus-ratio-chip is-active" data-ratio="25:5">25 / 5 min</button>
+              <button type="button" class="focus-ratio-chip" data-ratio="45:10">45 / 10 min</button>
+              <button type="button" class="focus-ratio-chip" data-ratio="50:10">50 / 10 min</button>
+              <button type="button" class="focus-ratio-chip" data-ratio="custom">Custom</button>
             </div>
             <label class="focus-duration-label" for="focus-duration">Session length</label>
             <select id="focus-duration">
               <option value="5">5 minutes</option>
               <option value="15">15 minutes</option>
               <option value="25" selected>25 minutes</option>
+              <option value="45">45 minutes</option>
               <option value="50">50 minutes</option>
               <option value="custom">Custom</option>
             </select>
             <div class="focus-custom-row" id="focus-custom-row" hidden>
-              <label for="focus-custom-minutes">Custom minutes</label>
-              <input id="focus-custom-minutes" type="number" min="1" max="180" value="10">
-              <button type="button" id="focus-custom-apply">Set time</button>
+              <label for="focus-custom-minutes">Focus min</label>
+              <input id="focus-custom-minutes" type="number" min="1" max="180" value="25">
+              <label for="focus-custom-break-minutes">Break min</label>
+              <input id="focus-custom-break-minutes" type="number" min="1" max="60" value="5">
+              <button type="button" id="focus-custom-apply">Set ratio</button>
             </div>
-            <div class="focus-countdown" id="focus-countdown" role="timer" aria-live="off">25:00</div>
+            <div class="focus-clock-face" aria-hidden="false">
+              <span class="focus-pixel-clock" id="focus-pixel-clock" aria-hidden="true">
+                <svg class="pixel-icon"><use href="pixel-art-icons.svg#clock"></use></svg>
+              </span>
+              <div class="focus-countdown" id="focus-countdown" role="timer" aria-live="off">25:00</div>
+            </div>
             <div class="focus-progress-track" id="focus-progress" role="progressbar" aria-label="Focus session progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
               <span id="focus-progress-fill"></span>
             </div>
             <p class="focus-status" id="focus-status" role="status" aria-live="polite">Ready when you are.</p>
+            <p class="focus-restriction-banner" id="focus-restriction-banner" hidden></p>
             <div class="focus-controls">
               <button class="focus-primary" id="focus-start" type="button">Start focus</button>
               <button class="focus-secondary" id="focus-pause" type="button" disabled>Pause</button>
+              <button class="focus-secondary" id="focus-end-session" type="button" disabled>End session</button>
               <button class="focus-secondary" id="focus-reset" type="button">Reset</button>
             </div>
-            <label class="body-double-toggle">
-              <input type="checkbox" id="body-double-toggle">
-              <span>Turn on gentle body-doubling mode</span>
-            </label>
+            <button class="focus-emergency-unlock" id="focus-emergency-unlock" type="button" hidden>Emergency unlock / End restrictions</button>
+            <div class="focus-offer-card" id="focus-break-offer" hidden>
+              <p class="eyebrow">FOCUS COMPLETE</p>
+              <p id="focus-break-offer-text">You earned a gentle break! Your selected apps are available during break mode.</p>
+              <div class="focus-offer-actions">
+                <button type="button" class="focus-primary" id="focus-take-break">Take a break</button>
+                <button type="button" class="focus-secondary" id="focus-skip-break">Not right now</button>
+              </div>
+            </div>
+            <div class="focus-offer-card is-return" id="focus-return-offer" hidden>
+              <p class="eyebrow">BREAK COMPLETE</p>
+              <p id="focus-return-offer-text">Ready to return gently to your task?</p>
+              <div class="focus-offer-actions">
+                <button type="button" class="focus-primary" id="focus-return-task">Return to focus</button>
+                <button type="button" class="focus-secondary" id="focus-dismiss-return">Rest a bit more</button>
+              </div>
+            </div>
+            <div class="focus-inline-toggles">
+              <label class="body-double-toggle">
+                <input type="checkbox" id="body-double-toggle">
+                <span>Gentle body-doubling mode</span>
+              </label>
+              <button type="button" class="focus-sound-toggle" id="focus-sound-toggle" aria-pressed="true">Sound: On</button>
+            </div>
             <p class="body-double-message" id="body-double-message" hidden>We’re here together. No video or outside users—just a calm little presence while you focus.</p>
           </section>
           <section class="focus-tools">
             <article class="focus-info-card">
               <p class="eyebrow">YOUR FOCUS PRACTICE</p>
-              <p><strong id="focus-session-count">0</strong> completed sessions</p>
-              <p><strong id="focus-total-time">0 min</strong> focused in total</p>
+              <div class="focus-stats-grid">
+                <p><strong id="focus-session-count">0</strong> completed sessions</p>
+                <p><strong id="focus-total-time">0 min</strong> focused in total</p>
+                <p><strong id="focus-tasks-completed">0</strong> tasks completed</p>
+                <p><strong id="focus-total-break">0 min</strong> break time</p>
+                <p id="focus-distraction-stat-row" hidden><strong id="focus-distraction-count">0</strong> attempted distractions</p>
+              </div>
               <p class="focus-gentle-note">Every session counts, however long it lasts.</p>
+            </article>
+            <article class="focus-apps-card" aria-labelledby="focus-apps-title">
+              <p class="eyebrow">DISTRACTION CONTROL</p>
+              <h2 id="focus-apps-title">Selected distracting apps</h2>
+              <div class="focus-app-chips" id="focus-app-chips" role="group" aria-label="Distracting apps"></div>
+              <form id="focus-custom-app-form" class="focus-distraction-form">
+                <label class="sr-only" for="focus-custom-app-input">Add another app</label>
+                <input id="focus-custom-app-input" maxlength="40" placeholder="Add another app name…" autocomplete="off">
+                <button type="submit">Add app</button>
+              </form>
+              <label class="focus-track-toggle">
+                <input type="checkbox" id="focus-track-distractions">
+                <span>Track tab switches during Focus Mode (optional, in-browser only)</span>
+              </label>
+              <details class="focus-platform-note">
+                <summary>How app restrictions work by platform</summary>
+                <ul>
+                  <li><strong>Web browser:</strong> Runs in-app Focus Mode with reminders and optional tab-switch tracking. Websites cannot block external apps like Instagram or Netflix.</li>
+                  <li><strong>Android companion:</strong> Uses user-approved Usage Access &amp; Accessibility permissions to detect selected apps and gently pause them, with an emergency unlock always available. No unrelated data is collected.</li>
+                  <li><strong>iOS:</strong> Requires Apple’s FamilyControls, ManagedSettings &amp; DeviceActivity entitlements and explicit Screen Time permission. Blocking is not promised until those capabilities are enabled.</li>
+                </ul>
+              </details>
             </article>
             <article class="focus-parking-card">
               <p class="eyebrow">PARK A DISTRACTION</p>
@@ -1141,6 +1245,15 @@
         <p id="moss-reminder-list-empty" class="profile-status">No personal reminders yet. Add one whenever it would help.</p>
         <div id="moss-reminder-list" class="moss-reminder-list" aria-live="polite"></div>
       </section>
+      <section class="profile-delete-section profile-help-tutorials" id="help-tutorials-section" aria-labelledby="help-tutorials-title">
+        <h3 id="help-tutorials-title">Help &amp; Tutorials</h3>
+        <p>Replay Moss’s full walkthrough or jump straight to the interactive Focus Clock &amp; Distraction Control chapter.</p>
+        <p class="profile-status" id="focus-tutorial-status" role="status" aria-live="polite"></p>
+        <div class="profile-tutorial-actions">
+          <button class="onboarding-tour-button" id="settings-replay-focus-tutorial" type="button">Replay Focus Clock tutorial</button>
+          <button class="onboarding-tour-button" id="settings-replay-full-tour" type="button">Replay full Moss tour</button>
+        </div>
+      </section>
       <form id="profile-password-form" class="profile-form">
         <h3>Change password</h3>
         <label for="profile-current-password">Current password</label>
@@ -1176,13 +1289,16 @@
       <div class="guided-tour-moss" id="guided-tour-moss" aria-hidden="true"></div>
       <section class="guided-tour-panel" id="guided-tour-panel" role="dialog" aria-modal="true" aria-labelledby="guided-tour-title" aria-describedby="guided-tour-message" tabindex="-1">
         <div class="guided-tour-heading">
-          <span class="guided-tour-label">MOSS'S GARDEN TOUR</span>
+          <span class="guided-tour-label" id="guided-tour-label">MOSS'S GARDEN TOUR</span>
           <span class="guided-tour-step" id="guided-tour-step">1 / 13</span>
           <button class="guided-tour-close" id="guided-tour-close" type="button" aria-label="Skip guided tour">×</button>
         </div>
+        <p class="guided-tour-chapter" id="guided-tour-chapter" hidden></p>
         <p class="guided-tour-destination" id="guided-tour-destination" aria-live="polite"></p>
         <h2 id="guided-tour-title">Let's explore your garden</h2>
         <p class="guided-tour-message" id="guided-tour-message" aria-live="polite"></p>
+        <div class="guided-tour-interactive" id="guided-tour-interactive" hidden></div>
+        <button class="guided-tour-cta" id="guided-tour-cta" type="button" hidden>Let's Start My First Focus Session!</button>
         <div class="guided-tour-progress" role="progressbar" id="guided-tour-progress" aria-label="Tour progress" aria-valuemin="1" aria-valuemax="13" aria-valuenow="1">
           <span id="guided-tour-progress-fill"></span>
         </div>

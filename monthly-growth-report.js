@@ -467,10 +467,22 @@
     });
     const stats = $("#monthly-growth-stats");
     const goalIcon = "trophy";
+    const focusSnapshot = window.BloomListFocus?.getSnapshot?.() || null;
+    const focusSessionsCount = currentActivities.filter((activity) => activity.activity_type === "focus_session").length;
+    const focusDetailParts = [`${focusSessionsCount} focus sessions`];
+    if (focusSnapshot && focusSnapshot.totalBreakMs > 0) {
+      focusDetailParts.push(`${Math.round(focusSnapshot.totalBreakMs / 60_000)}m break`);
+    }
+    if (focusSnapshot && focusSnapshot.tasksCompletedDuringFocus > 0) {
+      focusDetailParts.push(`${focusSnapshot.tasksCompletedDuringFocus} task wins`);
+    }
+    if (focusSnapshot && focusSnapshot.attemptedDistractions > 0) {
+      focusDetailParts.push(`${focusSnapshot.attemptedDistractions} distractions noted`);
+    }
     stats.replaceChildren(
       createStatCard("Tasks completed", String(current.tasks), "Finished quests", "checklist"),
       createStatCard("Login days", String(current.logins), "Days you stopped by", "calendar"),
-      createStatCard("Focus hours", formatFocusHours(current.focus), `${currentActivities.filter((activity) => activity.activity_type === "focus_session").length} focus sessions`, "clock"),
+      createStatCard("Focus hours", formatFocusHours(current.focus), focusDetailParts.join(" · "), "clock"),
       createStatCard("XP earned", String(current.xp), "Experience collected", "sparkle"),
       createStatCard("Achievements", String(current.achievements), "Badges unlocked this month", goalIcon),
       createStatCard("Goals progressed", String(goalsProgressed), "Goals that moved forward", "chart"),

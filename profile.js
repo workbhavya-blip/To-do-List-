@@ -60,6 +60,17 @@
     document.querySelector("#profile-display-name").value = profile.display_name;
     document.querySelector("#profile-email").textContent = account.getUser()?.email || "";
     document.querySelector("#account-name").textContent = profile.display_name || account.getUser()?.email || "My account";
+    const focusTutorialStatus = document.querySelector("#focus-tutorial-status");
+    if (focusTutorialStatus) {
+      const prefs = profile.preferences && typeof profile.preferences === "object" ? profile.preferences : {};
+      if (prefs.focusClockTutorialCompletedAt) {
+        focusTutorialStatus.textContent = "Focus Clock chapter completed — replay anytime.";
+      } else if (prefs.focusClockTutorialSkippedAt) {
+        focusTutorialStatus.textContent = "Focus Clock chapter skipped — replay whenever you are ready.";
+      } else {
+        focusTutorialStatus.textContent = "New chapter available: Focus Clock & Distraction Control.";
+      }
+    }
     applyPreferences(profile);
     return displayAvatar(profile.avatar_path);
   }
@@ -280,6 +291,22 @@
     dialog.close();
     window.BloomListTour.start();
   });
+
+  const replayFocusTutorial = document.querySelector("#settings-replay-focus-tutorial");
+  if (replayFocusTutorial) {
+    replayFocusTutorial.addEventListener("click", () => {
+      dialog.close();
+      window.BloomListTour.startFocusChapter();
+    });
+  }
+
+  const replayFullTour = document.querySelector("#settings-replay-full-tour");
+  if (replayFullTour) {
+    replayFullTour.addEventListener("click", () => {
+      dialog.close();
+      window.BloomListTour.start();
+    });
+  }
 
   void renderProfile().catch((error) => {
     console.error("Could not apply BloomList account preferences.", error);

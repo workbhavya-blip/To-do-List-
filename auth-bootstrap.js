@@ -385,13 +385,34 @@
       getProfile: () => activeProfile,
       recordDailyLogin: () => recordDailyLogin(activeUser?.id),
       setProfile: (profile) => { activeProfile = profile; },
-      async saveGuidedTourStatus(completed) {
+      async saveGuidedTourStatus(completed, options = {}) {
         const user = activeUser;
         if (!user?.id) throw new Error("Sign in to save your Moss tutorial progress.");
         const timestamp = new Date().toISOString();
-        const update = completed
-          ? { guided_tour_completed_at: timestamp, guided_tour_skipped_at: null }
-          : { guided_tour_skipped_at: timestamp };
+        const existingPrefs = activeProfile?.preferences && typeof activeProfile.preferences === "object"
+          ? activeProfile.preferences
+          : {};
+        const nextPrefs = {
+          ...existingPrefs,
+          guidedTourVersion: 2,
+        };
+        if (options.focusClockCompleted) {
+          nextPrefs.focusClockTutorialCompletedAt = timestamp;
+          nextPrefs.focusClockTutorialSkippedAt = null;
+        } else if (options.focusClockSkipped) {
+          if (!nextPrefs.focusClockTutorialCompletedAt) {
+            nextPrefs.focusClockTutorialSkippedAt = timestamp;
+          }
+        }
+        const update = { preferences: nextPrefs };
+        if (!options.chapterOnly) {
+          if (completed) {
+            update.guided_tour_completed_at = timestamp;
+            update.guided_tour_skipped_at = null;
+          } else {
+            update.guided_tour_skipped_at = timestamp;
+          }
+        }
         const { data, error } = await supabaseClient.from("profiles")
           .update(update)
           .eq("id", user.id)
@@ -443,16 +464,16 @@
 
     await loadFeatureScript("forest.js?v=4");
     await loadFeatureScript("garden.js?v=2");
-    await loadFeatureScript("companion.js?v=4");
+    await loadFeatureScript("companion.js?v=5");
     await loadFeatureScript("navigation.js?v=5");
     await loadFeatureScript("achievements.js?v=3");
     await loadFeatureScript("growth-journal.js?v=3");
-    await loadFeatureScript("monthly-growth-report.js?v=1");
-    await loadFeatureScript("focus.js?v=2");
-    await loadFeatureScript("app.js?v=5");
-    await loadFeatureScript("profile.js?v=3");
+    await loadFeatureScript("monthly-growth-report.js?v=2");
+    await loadFeatureScript("focus.js?v=3");
+    await loadFeatureScript("app.js?v=6");
+    await loadFeatureScript("profile.js?v=4");
     await loadFeatureScript("motivation-vault.js?v=1");
-    await loadFeatureScript("guided-tour.js?v=6");
+    await loadFeatureScript("guided-tour.js?v=7");
     await loadFeatureScript("daily-calendar.js?v=4");
     await loadFeatureScript("moss-reminders.js?v=1");
 
@@ -461,10 +482,14 @@
     authShell.hidden = true;
     accountControls.hidden = false;
     authSignOut.hidden = true;
+    const tourPrefs = profile.preferences && typeof profile.preferences === "object" ? profile.preferences : {};
+    const hasSeenFocusChapter = Boolean(tourPrefs.focusClockTutorialCompletedAt || tourPrefs.focusClockTutorialSkippedAt);
     if (!profile.onboarding_completed_at) {
       document.querySelector("#onboarding-dialog").showModal();
     } else if (!profile.guided_tour_completed_at && !profile.guided_tour_skipped_at) {
       window.setTimeout(() => window.BloomListTour.start(), 0);
+    } else if (!hasSeenFocusChapter) {
+      window.setTimeout(() => window.BloomListTour.startFocusChapter(), 0);
     }
   }
 

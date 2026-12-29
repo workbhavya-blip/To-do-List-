@@ -690,6 +690,52 @@ function celebrateGoalMilestone(event) {
 
 document.addEventListener("notify:goal-milestone-completed", celebrateGoalMilestone);
 document.addEventListener("notify:goal-completed", celebrateGoalMilestone);
+document.addEventListener("notify:focus-mode-started", (event) => {
+  const taskTitle = event.detail?.task?.title;
+  const mins = Math.round((Number(event.detail?.durationMs) || 25 * 60_000) / 60_000);
+  setCompanionMessage(
+    taskTitle
+      ? `We’ve got ${mins} calm minutes for “${taskTitle}”. I’m right here with you!`
+      : `Starting ${mins} calm minutes together. One gentle step at a time!`,
+    "happy",
+    true,
+  );
+});
+document.addEventListener("notify:focus-session-completed", (event) => {
+  const taskTitle = event.detail?.task?.title;
+  setCompanionMessage(
+    taskTitle
+      ? `You showed up for “${taskTitle}”! Take a well-earned little break.`
+      : "Focus session complete! I’m proud of you for showing up today.",
+    "celebrating",
+    true,
+  );
+});
+document.addEventListener("notify:focus-break-started", (event) => {
+  const mins = Math.round((Number(event.detail?.durationMs) || 5 * 60_000) / 60_000);
+  setCompanionMessage(
+    `Enjoy your ${mins} minute gentle break! Stretch, breathe, and let your mind rest.`,
+    "calm",
+    true,
+  );
+});
+document.addEventListener("notify:focus-returned-from-break", (event) => {
+  const taskTitle = event.detail?.task?.title;
+  setCompanionMessage(
+    taskTitle
+      ? `Welcome back! Let’s gently pick “${taskTitle}” back up together.`
+      : "Welcome back from your break! So glad to focus together again.",
+    "celebrating",
+    true,
+  );
+});
+document.addEventListener("notify:focus-distraction-detected", () => {
+  setCompanionMessage(
+    "No worries—it happens to everyone! Ready to drift gently back to your focus clock?",
+    "curious",
+    true,
+  );
+});
 document.addEventListener("notify:tasks-ready", seedCompletedTasks);
 document.addEventListener("notify:forest-ready", handleForestReady);
 document.addEventListener("notify:forest-milestone", handleForestMilestone);

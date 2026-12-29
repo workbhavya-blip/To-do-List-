@@ -469,8 +469,8 @@
     await loadFeatureScript("achievements.js?v=3");
     await loadFeatureScript("growth-journal.js?v=3");
     await loadFeatureScript("monthly-growth-report.js?v=2");
-    await loadFeatureScript("focus.js?v=3");
-    await loadFeatureScript("app.js?v=6");
+    await loadFeatureScript("focus.js?v=4");
+    await loadFeatureScript("app.js?v=7");
     await loadFeatureScript("profile.js?v=4");
     await loadFeatureScript("motivation-vault.js?v=1");
     await loadFeatureScript("guided-tour.js?v=7");

@@ -1614,30 +1614,6 @@ function checkReminders() {
   if (changed) saveTasks();
 }
 
-const taskFocusApps = new Set(["Instagram", "Netflix"]);
-const taskFocusAppChips = document.querySelector("#task-focus-app-chips");
-if (taskFocusAppChips) {
-  const appOptions = window.BloomListFocus?.getDefaultApps?.() || [
-    "Instagram", "Netflix", "YouTube", "Facebook", "TikTok", "Snapchat", "Reddit", "Mobile games",
-  ];
-  appOptions.forEach((appName) => {
-    const chip = document.createElement("button");
-    chip.type = "button";
-    const selected = taskFocusApps.has(appName);
-    chip.className = `focus-app-chip${selected ? " is-selected" : ""}`;
-    chip.textContent = appName;
-    chip.setAttribute("aria-pressed", String(selected));
-    chip.addEventListener("click", () => {
-      if (taskFocusApps.has(appName)) taskFocusApps.delete(appName);
-      else taskFocusApps.add(appName);
-      const active = taskFocusApps.has(appName);
-      chip.classList.toggle("is-selected", active);
-      chip.setAttribute("aria-pressed", String(active));
-    });
-    taskFocusAppChips.append(chip);
-  });
-}
-
 async function syncTaskFocusConfig(task) {
   const auth = window.BloomListAuth;
   const user = auth?.getUser?.();
@@ -1649,7 +1625,7 @@ async function syncTaskFocusConfig(task) {
       estimated_completion_min: task.focusConfig.estimatedCompletionMin || null,
       focus_duration_min: task.focusConfig.focusDurationMin,
       break_duration_min: task.focusConfig.breakDurationMin,
-      distracting_apps: task.focusConfig.distractingApps || [],
+      distracting_apps: [],
       deadline_at: task.dueAt || null,
     }, { onConflict: "user_id,task_id" });
   } catch {
@@ -1689,7 +1665,6 @@ form.addEventListener("submit", (event) => {
     estimatedCompletionMin: estMin,
     focusDurationMin,
     breakDurationMin,
-    distractingApps: [...taskFocusApps],
   };
   const task = {
     id: crypto.randomUUID(),

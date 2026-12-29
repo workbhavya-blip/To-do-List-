@@ -3,16 +3,6 @@ const FOCUS_STORAGE_KEY = "bloomlist.focus.v1";
 const MINUTE_MS = 60_000;
 const DEFAULT_FOCUS_DURATION = 25 * MINUTE_MS;
 const DEFAULT_BREAK_DURATION = 5 * MINUTE_MS;
-const DEFAULT_DISTRACTING_APPS = [
-  "Instagram",
-  "Netflix",
-  "YouTube",
-  "Facebook",
-  "TikTok",
-  "Snapchat",
-  "Reddit",
-  "Mobile games",
-];
 
 const focusControls = {
   card: document.querySelector("#focus-timer-card"),
@@ -31,12 +21,10 @@ const focusControls = {
   progress: document.querySelector("#focus-progress"),
   progressFill: document.querySelector("#focus-progress-fill"),
   status: document.querySelector("#focus-status"),
-  restrictionBanner: document.querySelector("#focus-restriction-banner"),
   start: document.querySelector("#focus-start"),
   pause: document.querySelector("#focus-pause"),
   endSession: document.querySelector("#focus-end-session"),
   reset: document.querySelector("#focus-reset"),
-  emergencyUnlock: document.querySelector("#focus-emergency-unlock"),
   breakOffer: document.querySelector("#focus-break-offer"),
   breakOfferText: document.querySelector("#focus-break-offer-text"),
   takeBreak: document.querySelector("#focus-take-break"),
@@ -49,15 +37,9 @@ const focusControls = {
   totalTime: document.querySelector("#focus-total-time"),
   tasksCompleted: document.querySelector("#focus-tasks-completed"),
   totalBreak: document.querySelector("#focus-total-break"),
-  distractionStatRow: document.querySelector("#focus-distraction-stat-row"),
-  distractionCount: document.querySelector("#focus-distraction-count"),
   bodyDouble: document.querySelector("#body-double-toggle"),
   bodyDoubleMessage: document.querySelector("#body-double-message"),
   soundToggle: document.querySelector("#focus-sound-toggle"),
-  appChips: document.querySelector("#focus-app-chips"),
-  customAppForm: document.querySelector("#focus-custom-app-form"),
-  customAppInput: document.querySelector("#focus-custom-app-input"),
-  trackDistractions: document.querySelector("#focus-track-distractions"),
   distractionForm: document.querySelector("#focus-distraction-form"),
   distractionInput: document.querySelector("#focus-distraction-input"),
   distractionList: document.querySelector("#focus-distraction-list"),
@@ -305,34 +287,8 @@ function formatDuration(milliseconds) {
   return minutes ? `${hours} hr ${minutes} min` : `${hours} hr`;
 }
 
-function allAvailableApps() {
-  return [...new Set([...DEFAULT_DISTRACTING_APPS, ...focusState.customApps])];
-}
-
 function renderAppChips() {
-  if (!focusControls.appChips) return;
-  focusControls.appChips.replaceChildren();
-  const isBreakActive = focusState.mode === "break" && focusState.status === "running";
-  for (const appName of allAvailableApps()) {
-    const selected = focusState.distractingApps.includes(appName);
-    const chip = document.createElement("button");
-    chip.type = "button";
-    chip.className = `focus-app-chip${selected ? (isBreakActive ? " is-break-allowed" : " is-selected") : ""}`;
-    chip.setAttribute("aria-pressed", String(selected));
-    chip.textContent = selected && isBreakActive ? `${appName} (on break)` : appName;
-    chip.addEventListener("click", () => {
-      if (focusState.distractingApps.includes(appName)) {
-        focusState.distractingApps = focusState.distractingApps.filter((item) => item !== appName);
-      } else {
-        focusState.distractingApps.push(appName);
-      }
-      saveFocusState();
-      void syncFocusPreferencesToSupabase();
-      renderAppChips();
-      renderFocus();
-    });
-    focusControls.appChips.append(chip);
-  }
+  // Distraction app selector removed.
 }
 
 function syncRatioChips() {
@@ -919,23 +875,8 @@ focusControls.distractionForm.addEventListener("submit", (event) => {
   }
 });
 
-// Optional explicit opt-in tab-switch tracking during Focus Mode
 document.addEventListener("visibilitychange", () => {
-  if (document.hidden) {
-    if (focusState.trackDistractions && focusState.status === "running" && focusState.mode === "focus") {
-      focusState.attemptedDistractions += 1;
-      focusState.sessionDistractions += 1;
-      saveFocusState();
-    }
-    return;
-  }
-  tickFocusTimer();
-  if (focusState.trackDistractions && focusState.status === "running" && focusState.mode === "focus") {
-    playGentleChime("distraction");
-    document.dispatchEvent(new CustomEvent("notify:focus-distraction-detected", {
-      detail: { task: focusState.activeTask, count: focusState.sessionDistractions },
-    }));
-  }
+  if (!document.hidden) tickFocusTimer();
 });
 
 // Listen for task completion while focusing
@@ -965,13 +906,12 @@ function startFromSavedTime() {
 
 window.BloomListFocus = Object.freeze({
   startTaskFocus,
-  getDefaultApps: () => [...DEFAULT_DISTRACTING_APPS],
   getSnapshot: () => ({
     totalFocusMs: focusState.sessions.reduce((sum, s) => sum + s.durationMs, 0),
     completedSessions: focusState.sessions.length,
     tasksCompletedDuringFocus: focusState.tasksCompletedDuringFocus,
     totalBreakMs: focusState.totalBreakMs,
-    attemptedDistractions: focusState.attemptedDistractions,
+    attemptedDistractions: 0,
   }),
 });
 
